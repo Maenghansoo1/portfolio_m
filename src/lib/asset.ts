@@ -5,3 +5,6 @@ export const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export function asset(path: string): string {
   return `${basePath}${path}`;
 }
+
+// 배포된 사이트의 전체 주소 (메타데이터, OG 이미지, sitemap 등에 사용)
+export const siteUrl = "https://maenghansoo1.github.io/portfolio_m";

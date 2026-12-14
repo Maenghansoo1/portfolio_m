@@ -29,7 +29,7 @@ export default function OpenGraphImage() {
           <span>SOFTWARE.</span>
         </div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 28, color: "#64615f" }}>
-          <span>maenghansu.dev</span>
+          <span>maenghansoo1.github.io/portfolio_m</span>
           <span style={{ width: 140, height: 10, background: "#dda91a" }} />
         </div>
       </div>

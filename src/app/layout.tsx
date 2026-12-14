@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Instrument_Serif, Manrope } from "next/font/google";
 import type { ReactNode } from "react";
+import { siteUrl } from "@/lib/asset";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -23,7 +24,6 @@ const instrumentSerif = Instrument_Serif({
   display: "swap",
 });
 
-const siteUrl = "https://www.maenghansu.dev";
 const siteDescription =
   "맹한수의 포트폴리오. AWS와 Docker로 안정적이고 비용 효율적인 인프라를 구성하는 클라우드 엔지니어입니다.";
 

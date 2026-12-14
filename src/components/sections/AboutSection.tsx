@@ -2,7 +2,7 @@ import Image from "next/image";
 import { HienlntSignature } from "@/components/motion/HienlntSignature";
 import { Reveal } from "@/components/motion/Reveal";
 import { CredentialList } from "@/components/sections/CredentialList";
-import { profile, timelineGroups } from "@/content/site";
+import { profile, resume, timelineGroups } from "@/content/site";
 
 export function AboutSection() {
   return (
@@ -29,8 +29,13 @@ export function AboutSection() {
               <span className="portrait-vignette" aria-hidden="true" />
             </div>
             <div className="portrait-meta">
-              <strong>{profile.displayName}</strong>
-              <span>{profile.role}</span>
+              <div className="portrait-meta-name">
+                <strong>{profile.displayName}</strong>
+                <span>{profile.role}</span>
+              </div>
+              <a className="about-cv" href={resume.href} download={resume.fileName} data-cursor="interactive">
+                {resume.label} <span aria-hidden="true">↓</span>
+              </a>
             </div>
           </Reveal>
           <Reveal delay={0.2} className="about-copy">

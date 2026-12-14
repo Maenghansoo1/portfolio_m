@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>맹한수 · AWS Cloud Engineer Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;700;800;900&display=block" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f3efec; --paper: #faf9f7; --ink: #111111; --muted: #64615f; --border: #d4cfca; --bg-deep: #ebe6e0;
+    --dark: #050505; --dark-soft: #0c0c10; --dark-raised: #131316; --dark-card: #1a1a1e; --dark-border: #2d2d2f;
+    --on-dark: #f8f8f8; --on-dark-muted: #9b9eaa; --on-dark-faint: #6b6f7a;
+    --gold: #dda91a; --gold-bright: #f2c04d; --gold-deep: #8b6500;
+    --green: #16a34a; --blue: #087cf3;
+    --sans: "Manrope", "Noto Sans KR", sans-serif;
+    --mono: "Geist Mono", "Noto Sans KR", monospace;
+    --serif: "Instrument Serif", serif;
+  }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: var(--sans); color: var(--ink); font-size: 8.4pt; line-height: 1.55; -webkit-print-color-adjust: exact; print-color-adjust: exact; word-break: keep-all; }
+  .page { position: relative; width: 210mm; height: 297mm; overflow: hidden; background: var(--paper); padding: 25mm 17mm 20mm; page-break-after: always; break-after: page; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+
+  /* running header / footer */
+  .top, .foot { position: absolute; left: 17mm; right: 17mm; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 6.4pt; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .top { top: 10mm; padding-bottom: 3.2mm; border-bottom: 1px solid var(--border); }
+  .top b { color: var(--ink); font-weight: 600; }
+  .foot { bottom: 9mm; padding-top: 3mm; border-top: 1px solid var(--border); }
+  .foot .pg b { color: var(--ink); }
+
+  /* type */
+  .eyebrow { margin: 0 0 2.2mm; font-family: var(--mono); font-size: 7pt; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-deep); }
+  .eyebrow::before { content: ""; display: inline-block; width: 5mm; height: 1.4px; margin-right: 2mm; vertical-align: middle; background: var(--gold); }
+  h1 { margin: 0; font-size: 19pt; line-height: 1.22; font-weight: 800; letter-spacing: -0.035em; }
+  h1 .bar { color: var(--gold); font-weight: 600; margin: 0 1.2mm; }
+  .lead { margin: 2.2mm 0 0; color: var(--muted); font-size: 9pt; }
+  .label { margin: 6.5mm 0 2.4mm; font-family: var(--mono); font-size: 6.6pt; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-deep); }
+  h3 { margin: 0 0 1.5mm; font-size: 10.5pt; line-height: 1.35; font-weight: 800; letter-spacing: -0.02em; }
+  p { margin: 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 7.4pt; }
+  code, .code { font-family: var(--mono); font-size: 0.92em; background: var(--bg-deep); border-radius: 3px; padding: 0.2mm 1mm; }
+
+  /* tags */
+  .tag { display: inline-block; padding: 0.3mm 1.6mm; border-radius: 99px; font-family: var(--mono); font-size: 6.2pt; font-weight: 600; letter-spacing: 0.02em; vertical-align: 1px; white-space: nowrap; }
+  .tag.real { background: #e3f4e8; color: #0f7a37; }
+  .tag.est { background: #f8ecc7; color: var(--gold-deep); }
+  .tag.dev { background: #e2eefc; color: #0660c0; }
+
+  /* layout */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.4mm; }
+  .rule { height: 1px; background: var(--border); margin: 6mm 0; }
+
+  .card { background: #ffffff; border: 1px solid var(--border); border-radius: 3mm; padding: 4mm 4.2mm; }
+  .panel { background: var(--bg); border-radius: 3mm; padding: 4mm 5mm; }
+  .panel h4, .card h4 { margin: 0 0 1mm; font-size: 8.6pt; font-weight: 800; }
+  .dark { background: var(--dark-raised); color: var(--on-dark); border-radius: 3.4mm; padding: 5mm 6mm; }
+  .dark .muted { color: var(--on-dark-muted); }
+  .dark .k { font-family: var(--mono); font-size: 6.4pt; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-bright); margin-bottom: 2mm; }
+
+  .stat { border-top: 2px solid var(--ink); padding-top: 2.6mm; }
+  .stat .num { font-size: 19pt; font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; }
+  .stat .num.gold { color: var(--gold-deep); }
+  .stat .cap { margin-top: 1mm; color: var(--muted); font-size: 7.2pt; }
+  .stat .sub { margin-top: 1.5mm; font-size: 7.8pt; font-weight: 600; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 7.7pt; }
+  th { text-align: left; font-weight: 600; font-size: 6.8pt; color: var(--muted); padding: 1.8mm 2mm; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--border); }
+  td { padding: 2.1mm 2mm; border-bottom: 1px solid var(--border); vertical-align: top; }
+  td.b { font-weight: 700; white-space: nowrap; }
+  table.tight td { padding: 1.6mm 2mm; }
+
+  .flow { display: grid; grid-template-columns: 1fr 7mm 1fr 7mm 1fr; align-items: center; }
+  .flow .box { border-radius: 2.6mm; padding: 3.4mm 2mm; text-align: center; background: #fff; border: 1px solid var(--border); }
+  .flow .box b { display: block; font-size: 8.6pt; letter-spacing: 0.01em; }
+  .flow .box span { display: block; margin-top: 0.6mm; font-size: 6.8pt; color: var(--muted); }
+  .flow .arr { text-align: center; color: var(--gold); font-weight: 700; font-size: 11pt; }
+  .dark .flow .box { background: var(--dark-card); border-color: var(--dark-border); }
+  .dark .flow .box span { color: var(--on-dark-muted); }
+
+  figure { margin: 0; }
+  figure img { display: block; width: 100%; border-radius: 2.6mm; border: 1px solid var(--border); }
+  figcaption { margin-top: 1.6mm; font-size: 6.9pt; color: var(--muted); }
+
+  ul.dots { margin: 0; padding: 0; list-style: none; }
+  ul.dots li { position: relative; padding-left: 3.6mm; margin: 1.1mm 0; }
+  ul.dots li::before { content: ""; position: absolute; left: 0; top: 1.9mm; width: 1.4mm; height: 1.4mm; border-radius: 50%; background: var(--gold); }
+
+  .meta3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; border-top: 1px solid var(--border); padding-top: 4mm; }
+  .meta3 .k { font-family: var(--mono); font-size: 6.4pt; letter-spacing: 0.16em; color: var(--gold-deep); text-transform: uppercase; }
+  .meta3 .v { margin-top: 1mm; font-size: 10pt; font-weight: 800; }
+  .meta3 .s { font-size: 6.9pt; color: var(--muted); }
+
+  pre { margin: 0; font-family: var(--mono); font-size: 7.1pt; line-height: 1.7; color: #e7e7ea; white-space: pre-wrap; }
+  pre .c { color: var(--on-dark-faint); }
+  pre .g { color: var(--gold-bright); }
+
+  /* cover */
+  .cover { background: var(--dark); color: var(--on-dark); padding: 0; }
+  .cover .top, .cover .foot { border-color: var(--dark-border); color: var(--on-dark-muted); }
+  .cover .top b { color: var(--on-dark); }
+  .cover-inner { position: absolute; left: 17mm; right: 17mm; top: 34mm; }
+  .cover .eyebrow { color: var(--gold-bright); }
+  .cover .eyebrow::before { background: var(--gold-bright); }
+  .cover h1 { font-size: 40pt; line-height: 1.12; letter-spacing: -0.05em; font-weight: 900; margin-top: 7mm; }
+  .cover h1 em { font-style: normal; color: var(--gold-bright); }
+  .cover .sig { margin-top: 3mm; font-family: var(--serif); font-style: italic; font-size: 21pt; color: var(--on-dark-muted); letter-spacing: -0.01em; }
+  .cover .name { margin-top: 10mm; font-size: 13pt; font-weight: 800; }
+  .cover .name span { font-size: 9pt; font-weight: 500; color: var(--on-dark-muted); margin-left: 1.5mm; }
+  .cover .desc { margin-top: 2mm; color: var(--on-dark-muted); font-size: 9pt; }
+  .cover .diagram { position: absolute; left: 17mm; right: 17mm; top: 178mm; border-top: 1px solid var(--dark-border); border-bottom: 1px solid var(--dark-border); padding: 8mm 0 7mm; }
+  .cover .diagram .note { margin-top: 4mm; font-size: 7.2pt; color: var(--on-dark-muted); }
+  .cover .bottom { position: absolute; left: 17mm; right: 17mm; bottom: 17mm; display: flex; justify-content: space-between; align-items: end; font-size: 7.4pt; color: var(--on-dark-muted); line-height: 1.7; }
+  .cover .bottom .r { text-align: right; color: var(--on-dark); }
+  .cover .bottom .r span { border-bottom: 1px solid var(--gold); }
+
+  /* closing */
+  .closing h1.big { font-size: 34pt; line-height: 1.12; letter-spacing: -0.05em; font-weight: 900; margin-top: 3mm; }
+  .closing h1.big em { font-style: normal; color: var(--gold-deep); }
+  .closing h1.big .s { font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--gold); letter-spacing: -0.02em; }
+</style>
+</head>
+<body>
+
+<!-- 01 COVER -->
+<section class="page cover">
+  <div class="top"><b>MAENG / HANSU</b><span>Cloud Engineering · 2026</span></div>
+  <div class="cover-inner">
+    <p class="eyebrow">취업 포트폴리오 / AWS · Docker</p>
+    <h1>열지 않고<br>연결하는<br><em>인프라를 만듭니다.</em></h1>
+    <p class="sig">Hansoo Maeng — Infra &amp; Backend</p>
+    <p class="name">맹한수<span>/ AWS Cloud Engineer (신입)</span></p>
+    <p class="desc">권한이 제한된 환경에서도 열어야 할 것과 닫아야 할 것을 구분하고, Docker로 배포·운영하는 클라우드 엔지니어.</p>
+  </div>
+  <div class="diagram dark" style="background:transparent;border-radius:0;padding-left:0;padding-right:0;">
+    <div class="flow">
+      <div class="box"><b>APP</b><span>HTTP 8080</span></div><div class="arr">→</div>
+      <div class="box" style="border-color:var(--gold);"><b>EC2 · DOCKER</b><span>api · vision 컨테이너</span></div><div class="arr">→</div>
+      <div class="box"><b>RDS · S3</b><span>외부 직접 접근 차단</span></div>
+    </div>
+    <p class="note">보안 그룹 · IAM 역할 · presigned URL · 비공개 레지스트리 · 측정 기반 장애 대응</p>
+  </div>
+  <div class="bottom">
+    <div>EC2 · RDS · S3 · IAM · Lambda · ECR<br>Docker · Docker Compose · Spring Boot · MySQL</div>
+    <div class="r"><span>maenghansoo1.github.io/portfolio_m</span><br><span>github.com/Maenghansoo1</span><br><span>aodtn929@gmail.com</span></div>
+  </div>
+</section>
+
+<!-- 02 BRIEF -->
+<section class="page">
+  <div class="top"><b>맹한수 / Cloud Engineer</b><span>Portfolio · 2026</span></div>
+  <p class="eyebrow">01 / 30초 브리프</p>
+  <h1>30초 만에 파악하는 클라우드 엔지니어 역량</h1>
+  <p class="lead">서비스를 AWS에 올려 직접 운영하며, 무엇을 열고 무엇을 막을지부터 정합니다.</p>
+
+  <div class="grid2" style="margin-top:7mm;align-items:stretch;">
+    <div>
+      <p class="label" style="margin-top:0;">포지셔닝</p>
+      <h3 style="font-size:12.5pt;">밖에서는 API 하나만 보이는<br>운영 서버를 구성합니다.</h3>
+      <p class="muted" style="margin-top:2mm;">HA'WE(하위)에서 로컬 서비스를 AWS(EC2·RDS·S3)로 옮기고 Docker로 운영했고, 한국관광가이드에서 Spring Security 권한 문제를 막았습니다.</p>
+    </div>
+    <div class="dark">
+      <p class="k">지원 직무</p>
+      <p style="font-size:14pt;font-weight:800;letter-spacing:-0.02em;">AWS Cloud Engineer (신입)</p>
+      <p class="muted" style="margin-top:1mm;">클라우드 인프라 · 컨테이너 배포 · 운영</p>
+      <div style="height:1px;background:var(--dark-border);margin:4mm 0;"></div>
+      <p class="small">GitHub &nbsp;github.com/Maenghansoo1</p>
+      <p class="small">신구대학교 컴퓨터소프트웨어학과 · 2027.02 졸업 예정</p>
+    </div>
+  </div>
+
+  <div class="grid3" style="margin-top:8mm;">
+    <div class="stat"><div class="num">02</div><div class="cap">대표 프로젝트</div><div class="sub">HA'WE(하위) / 한국관광가이드</div></div>
+    <div class="stat"><div class="num">07</div><div class="cap">AWS 자격증</div><div class="sub">Associate 5개 전 종목 · Foundational 2개</div></div>
+    <div class="stat"><div class="num gold">2.14 → 0.82</div><div class="cap">서버 부하, 재부팅 직후 <span class="tag real">실측</span></div><div class="sub">HA'WE 장애 원인 해제 전후</div></div>
+  </div>
+
+  <table style="margin-top:8mm;">
+    <tr><th style="width:22%;">역량</th><th>무엇을 보여주는가</th><th style="width:27%;">증거</th></tr>
+    <tr><td class="b">네트워크·보안</td><td>인터넷에서 닿는 포트를 8080·22로 제한, RDS·S3 직접 접근 차단</td><td>구성도 · 노출 지도</td></tr>
+    <tr><td class="b">권한(IAM)</td><td>서버에 AWS 키 없이 IAM 역할 사용, ECR 정책을 동작 2개로 좁혀 요청</td><td>정책 요지 · 승인 기록</td></tr>
+    <tr><td class="b">컨테이너 운영</td><td>비root·멀티 스테이지 이미지, 메모리 한도·헬스체크·자동 재시작</td><td>배포 파이프라인 · 브랜치</td></tr>
+    <tr><td class="b">장애 대응</td><td>재부팅 후 15초마다 끊기던 API의 원인을 추적해 해결</td><td><code>uptime</code> · <code>free -m</code> 실측</td></tr>
+  </table>
+
+  <div class="panel" style="margin-top:7mm;">
+    <h4>이 문서의 읽는 순서</h4>
+    <p class="muted">03 프로젝트 비교 → 04–09 HA'WE → 10–12 한국관광가이드 → 13–14 운영·결정 기록 → 15 지원 정보. 직접 측정한 값은 <span class="tag real">실측</span>, 설계 단계 예상치는 <span class="tag est">예상치</span>, 진행 중인 일은 <span class="tag dev">개발 중</span>으로 표시했습니다.</p>
+  </div>
+  <div class="foot"><span>맹한수 · AWS Cloud Engineer Portfolio</span><span class="pg">Cloud / <b>02</b> — 15</span></div>
+</section>
+
+<!-- 03 PROJECTS -->
+<section class="page">
+  <div class="top"><b>맹한수 / Cloud Engineer</b><span>Portfolio · 2026</span></div>
+  <p class="eyebrow">02 / 대표 프로젝트</p>
+  <h1>쓴 기술보다 풀어야 했던 제약을 앞에 둡니다.</h1>
+  <p class="lead">HA'WE는 제한된 계정에서의 인프라 구성을, 한국관광가이드는 백엔드 권한과 외부 API 연동을 보여줍니다.</p>
+
+  <div class="card" style="margin-top:7mm;padding:5mm 5.5mm;">
+    <div style="display:flex;align-items:baseline;gap:3mm;"><span style="font-size:15pt;font-weight:800;color:var(--gold);">01</span><span class="eyebrow" style="margin:0;">Infra</span><span style="font-size:12.5pt;font-weight:800;">HA'WE (하위)</span></div>
+    <p style="margin-top:2mm;">AI 미션으로 일상을 나누는 소규모 그룹 앱. 4명이 만들었고 저는 배포·인프라를 맡아, 로컬에서 돌던 서비스를 AWS로 옮기고 Docker로 운영합니다.</p>
+    <div class="grid2" style="margin-top:3.5mm;gap:6mm;">
+      <div><p class="label" style="margin:0 0 1mm;">내 담당</p><p style="font-weight:700;">EC2·RDS·S3·IAM 구성, 보안 그룹, Docker·GHCR 배포, Lambda 전환</p></div>
+      <div><p class="label" style="margin:0 0 1mm;">엔지니어링 질문</p><p style="font-weight:700;">“DB와 사진 저장소를 밖에 열지 않고 운영하려면?”</p></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:4mm;padding:5mm 5.5mm;">
+    <div style="display:flex;align-items:baseline;gap:3mm;"><span style="font-size:15pt;font-weight:800;color:var(--gold);">02</span><span class="eyebrow" style="margin:0;">Backend</span><span style="font-size:12.5pt;font-weight:800;">한국관광가이드</span></div>
+    <p style="margin-top:2mm;">공공 관광 API로 전국 관광지를 찾고 일정을 짜는 웹 서비스. 2명이 만들었고 저는 프로젝트를 처음 만들어 백엔드 구조·보안 설정·주요 기능을 맡았습니다.</p>
+    <div class="grid2" style="margin-top:3.5mm;gap:6mm;">
+      <div><p class="label" style="margin:0 0 1mm;">내 담당</p><p style="font-weight:700;">패키지 구조, Spring Security 권한, AI 코스 추천, 일정 달력, 검색</p></div>
+      <div><p class="label" style="margin:0 0 1mm;">엔지니어링 질문</p><p style="font-weight:700;">“다른 사람의 일정이 보이거나, AI가 없는 장소를 추천하면?”</p></div>
+    </div>
+  </div>
+
+  <p class="label" style="margin-top:8mm;">근거 지도</p>
+  <table>
+    <tr><th style="width:15%;">검토 대상</th><th>HA'WE (하위)</th><th>한국관광가이드</th></tr>
+    <tr><td class="b">구성</td><td>EC2 · Docker Compose · RDS · S3 · GHCR</td><td>Spring Boot · MyBatis · MariaDB · 외부 API 4종</td></tr>
+    <tr><td class="b">보안</td><td>열린 포트 2개, IAM 역할, presigned URL</td><td>JSON 401, 일정 주인 확인</td></tr>
+    <tr><td class="b">실패 상황</td><td>재부팅 후 포트 충돌, ECR 권한 거부</td><td>남의 일정 조회, 이유 없는 500 오류</td></tr>
+    <tr><td class="b">검증</td><td><code>uptime</code> · <code>free -m</code> · <code>docker stats</code> <span class="tag real">실측</span></td><td>JDK 21 컴파일, 화면 영향 확인</td></tr>
+    <tr><td class="b">저장소</td><td>github.com/Maenghansoo1/Sapphire</td><td>github.com/Maenghansoo1/local-connect</td></tr>
+  </table>
+  <div class="foot"><span>맹한수 · AWS Cloud Engineer Portfolio</span><span class="pg">Cloud / <b>03</b> — 15</span></div>
+</section>
+
+<!-- 04 CASE 01 -->
+<section class="page">
+  <div class="top"><b>맹한수 / Cloud Engineer</b><span>Portfolio · 2026</span></div>
+  <p class="eyebrow">03 / 사례 연구 01</p>
+  <h1>HA'WE<span class="bar">|</span>열지 않고 연결한 운영 서버</h1>
+  <p class="lead">소규모 그룹에 매일 AI 미션을 열고, 내가 먼저 답해야 그룹원의 답이 열리는 일상 공유 앱입니다.</p>
+
+  <div class="dark" style="margin-top:6mm;">
+    <p class="k">시스템 / 외부 노출 경계</p>
+    <div class="flow">
+      <div class="box"><b>모바일 앱</b><span>Android · iOS</span></div><div class="arr">→</div>
+      <div class="box" style="border-color:var(--gold);"><b>EC2 t3.small</b><span>Docker Compose · api(8080)</span></div><div class="arr">→</div>
+      <div class="box"><b>RDS · S3</b><span>비공개 · 직접 접근 차단</span></div>
+    </div>
+    <p class="muted small" style="margin-top:3.5mm;">사진은 서버를 거치지 않고 1시간짜리 presigned URL로 S3에서 직접 받습니다. 사진 판정(vision)은 외부에 공개하지 않은 내부 컨테이너입니다.</p>
+  </div>
+
+  <div class="grid2" style="margin-top:7mm;gap:8mm;">
+    <div><p class="label" style="margin-top:0;">문제</p><h3>권한이 제한된 계정에서 DB와 사진을 지켜야 했습니다.</h3><p class="muted">주최 측이 관리하는 계정이라 보안 그룹 규칙 추가, RDS MariaDB, ECR 정책 변경이 막혀 있었습니다. 2GB 서버 한 대에서 api와 사진 판정을 함께 돌려야 했습니다.</p></div>
+    <div><p class="label" style="margin-top:0;">목표</p><h3>밖에서 닿는 문을 최소로, 서버에는 키를 두지 않기.</h3><p class="muted">인터넷에 여는 포트는 8080과 22만, RDS·vision·S3는 직접 접근 차단, AWS 접근은 IAM 역할로만 하도록 정했습니다.</p></div>
+  </div>
+
+  <div class="meta3" style="margin-top:7mm;">
+    <div><div class="k">팀</div><div class="v">4명</div><div class="s">앱 · 백엔드 · AI · 인프라</div></div>
+    <div><div class="k">기간</div><div class="v">2026.09 ~</div><div class="s"><span class="tag dev">개발 중</span></div></div>
+    <div><div class="k">내 역할</div><div class="v">배포 · 인프라</div><div class="s">AWS / 컨테이너 / 운영 문서</div></div>
+  </div>
+
+  <figure style="margin-top:6mm;"><img src="../public/images/hawe-screens.webp" alt="HA'WE 앱 화면" style="max-height:58mm;object-fit:contain;background:#fff;"></figure>
+
+  <div class="panel" style="margin-top:5mm;">
+    <h4>내가 담당한 범위</h4>
+    <p class="muted">AWS 인프라 이전(EC2·RDS·S3·IAM·탄력적 IP), 보안 그룹 설계, api·vision 컨테이너 이미지와 Docker Compose 운영, 비공개 GHCR과 GitHub Actions 워크플로 작성, <code>DB_URL</code> 환경 분리, LLM 연동 실패 시 고정 문장 대체, 사진 판정 Lambda 전환(개발 중), 배포 운영 문서. 앱 화면·백엔드 기능·AI 모델은 팀원이 맡았습니다.</p>
+    <p class="small" style="margin-top:1.5mm;color:var(--gold-deep);font-weight:600;">설계와 구현은 2026 한국인공지능융합기술학회 추계학술대회 논문으로 정리했습니다.</p>
+  </div>
+  <div class="foot"><span>맹한수 · AWS Cloud Engineer Portfolio</span><span class="pg">Cloud / <b>04</b> — 15</span></div>
+</section>
+
+<!-- 05 ARCH -->
+<section class="page">
+  <div class="top"><b>맹한수 / Cloud Engineer</b><span>Portfolio · 2026</span></div>
+  <p class="eyebrow">04 / HA'WE · 아키텍처</p>
+  <h1>요청이 어디로 들어와 어디까지 가는지 그렸습니다.</h1>
+  <p class="lead">실선은 현재 운영, 점선은 전환 중인 사진 판정 Lambda 경로입니다.</p>
+
+  <figure style="margin-top:6mm;"><img src="../public/images/hawe-architecture.webp" alt="HA'WE 인프라 아키텍처"><figcaption>모바일 앱 → EC2 안의 api·vision 컨테이너 → RDS MySQL · S3 · LLM 게이트웨이 · GHCR, 전환 예정인 Lambda·ECR</figcaption></figure>
+
+  <p class="label">구성 요소</p>
+  <table class="tight">
+    <tr><th style="width:13%;">구성</th><th>설정</th><th style="width:30%;">이유</th></tr>
+    <tr><td class="b">입구</td><td>EC2 t3.small, 탄력적 IP, HTTP 8080 → api 컨테이너</td><td>앱이 닿는 곳을 하나로</td></tr>
+    <tr><td class="b">DB</td><td>RDS MySQL, Publicly accessible = No, 3306은 같은 보안 그룹만</td><td>DB를 인터넷에서 분리</td></tr>
+    <tr><td class="b">사진</td><td>비공개 S3, EC2 IAM 역할로 저장, 1시간 presigned URL</td><td>사진이 EC2를 거치지 않음</td></tr>
+    <tr><td class="b">사진 판정</td><td>vision 컨테이너(FastAPI + ONNX CLIP), 내부 통신만. 저장 후 별도 스레드에서 판정</td><td>사용자가 판정을 기다리지 않음</td></tr>
+    <tr><td class="b">미션 문장</td><td>api → 주최 측 LiteLLM 게이트웨이 → Bedrock(Claude Haiku)</td><td>실패하면 고정 문장으로 대체</td></tr>
+    <tr><td class="b">이미지</td><td>비공개 GHCR, EC2는 읽기 전용 토큰</td><td>올리기 권한을 서버에 두지 않음</td></tr>
+    <tr><td class="b">전환 중</td><td>사진 판정을 VPC 밖 Lambda로. 백엔드는 S3 키만 넘기고 Lambda가 S3에서 직접 읽음 <span class="tag dev">개발 중</span></td><td>2GB 서버의 메모리 여유 확보</td></tr>
+  </table>
+  <div class="foot"><span>맹한수 · AWS Cloud Engineer Portfolio</span><span class="pg">Cloud / <b>05</b> — 15</span></div>
+</section>
+
+<!-- 06 SECURITY -->
+<section class="page">
+  <div class="top"><b>맹한수 / Cloud Engineer</b><span>Portfolio · 2026</span></div>
+  <p class="eyebrow">05 / HA'WE · 보안과 권한</p>
+  <h1>밖으로 여는 문은 두 개만 남겼습니다.</h1>
+  <p class="lead">무엇을 열지보다 무엇을 닫을지를 먼저 정했고, 막힌 권한은 다른 방법으로 풀었습니다.</p>
+
+  <p class="label">보안 원칙</p>
+  <div class="grid3">
+    <div class="card"><p class="label" style="margin:0 0 1mm;">열린 포트</p><p style="font-size:13pt;font-weight:800;">8080 · 22</p><p class="muted small">8080은 앱 API, 22는 SSH로 내 IP만 허용</p></div>
+    <div class="card"><p class="label" style="margin:0 0 1mm;">차단</p><p style="font-size:13pt;font-weight:800;">3306 · 8001 · S3</p><p class="muted small">RDS, vision, 버킷은 인터넷에서 직접 닿지 않음</p></div>
+    <div class="card" style="border-color:var(--gold);"><p class="label" style="margin:0 0 1mm;">키 없는 접근</p><p style="font-size:13pt;font-weight:800;">IAM 역할</p><p class="muted small">서버에 AWS 키 없음, 비밀값은 <code>.env</code>에만</p></div>
+  </div>
+
+  <figure style="margin-top:6mm;"><img src="../public/images/hawe-security.webp" alt="외부 노출 지도"><figcaption>외부 노출 지도 — 인터넷에서 닿는 문은 8080, 22 두 개뿐</figcaption></figure>
+
+  <p class="label">제약과 선택</p>
+  <table>
+    <tr><th style="width:26%;">막힌 것</th><th>선택</th><th style="width:30%;">남은 제약</th></tr>
+    <tr><td class="b">보안 그룹 규칙 추가 거부</td><td>같은 보안 그룹끼리만 3306을 허용하는 자기 참조 규칙</td><td>서버와 DB가 같은 보안 그룹 사용</td></tr>
+    <tr><td class="b">RDS MariaDB 사용 불가</td><td><code>DB_URL</code> 하나로 로컬 MariaDB ↔ 운영 MySQL 전환</td><td>로컬과 운영의 DB 엔진이 다름</td></tr>
+    <tr><td class="b">ECR 목록 조회 권한 없음</td><td>이미지 URI 직접 입력</td><td>—</td></tr>
+    <tr><td class="b">HTTPS 미구성</td><td>8080을 HTTP로 직접 노출</td><td>ALB 또는 Nginx로 HTTPS 계획</td></tr>
+  </table>
+  <div class="foot"><span>맹한수 · AWS Cloud Engineer Portfolio</span><span class="pg">Cloud / <b>06</b> — 15</span></div>
+</section>
+
+<!-- 07 TROUBLE 1 -->
+<section class="page">
+  <div class="top"><b>맹한수 / Cloud Engineer</b><span>Portfolio · 2026</span></div>
+  <p class="eyebrow">06 / HA'WE · 트러블슈팅 ①</p>
+  <h1>재부팅하자 API가 15초마다 끊겼습니다.</h1>
+  <p class="lead">컨테이너로 전환한 뒤, jar 시절 설정이 부팅 때 함께 켜지며 생긴 문제입니다.</p>
+
+  <p class="label">실측 · 같은 서버, 재부팅 직후, 해제 전후</p>
+  <div class="grid3">
+    <div class="stat"><div class="num gold">2.14 → 0.82</div><div class="cap">서버 부하, <code>uptime</code> 1분 평균 <span class="tag real">실측</span></div></div>
+    <div class="stat"><div class="num gold">416 → 797MB</div><div class="cap">사용 가능 메모리, <code>free -m</code> <span class="tag real">실측</span></div></div>
+    <div class="stat"><div class="num">2개</div><div class="cap">해제한 옛 systemd 서비스</div></div>
+  </div>
+
+  <figure style="margin-top:6mm;"><img src="../public/images/hawe-trouble-systemd.webp" alt="원인 구조"><figcaption>옛 hawe.service가 8080을 두고 api 컨테이너와 충돌해 15초마다 재시작 — 해제 후 부하와 메모리 변화</figcaption></figure>
+
+  <table style="margin-top:6mm;">
+    <tr><th style="width:15%;">단계</th><th>내용</th></tr>
+    <tr><td class="b">문제</td><td>컨테이너 전환 후 서버를 재부팅하자 API가 15초마다 끊김</td></tr>
+    <tr><td class="b">원인</td><td>jar 시절 등록한 systemd 서비스 2개가 부팅 때 켜져 8080을 두고 컨테이너와 충돌, <code>Restart=on-failure</code>로 재시작 반복</td></tr>
+    <tr><td class="b">조치</td><td>프로세스 부모와 cgroup을 추적해 서비스를 특정하고 <code>systemctl disable --now</code>로 해제. 서비스 파일은 롤백용으로 보존</td></tr>
+    <tr><td class="b">재발 방지</td><td>운영 문서에 재부팅 후 점검 절차 추가</td></tr>
+  </table>
+
+  <div class="panel" style="margin-top:6mm;border-left:3px solid var(--gold);">
+    <h4>배운 점</h4>
+    <p class="muted">배포 방식을 바꾸면 이전 방식의 자동 실행 설정까지 정리해야 합니다.</p>
+  </div>
+  <div class="foot"><span>맹한수 · AWS Cloud Engineer Portfolio</span><span class="pg">Cloud / <b>07</b> — 15</span></div>
+</section>
+
+<!-- 08 TROUBLE 2 -->
+<section class="page">
+  <div class="top"><b>맹한수 / Cloud Engineer</b><span>Portfolio · 2026</span></div>
+  <p class="eyebrow">07 / HA'WE · 트러블슈팅 ②</p>
+  <h1>직접 고칠 수 없는 권한은 최소 범위로 요청했습니다.</h1>
+  <p class="lead">Lambda가 ECR 이미지를 가져오지 못한 문제와, 그 밖에 운영 중 만난 문제들입니다.</p>
+
+  <div class="grid2" style="margin-top:6mm;gap:4mm;">
+    <div class="card"><h4>문제</h4><p class="muted">Lambda 함수 생성 시 <code>Lambda does not have permission to access the ECR image</code></p></div>
+    <div class="card"><h4>원인</h4><p class="muted">ECR 저장소 정책에 Lambda 허용이 없었고, 콘솔 사용자는 ECR이 명시적으로 거부, EC2 역할의 <code>SetRepositoryPolicy</code>도 AccessDenied</p></div>
+    <div class="card"><h4>조치</h4><p class="muted">이미지 읽기 동작 2개만 허용하고 <code>aws:sourceArn</code>으로 우리 계정 Lambda만 허용하는 정책을 작성해 주최 측에 요청</p></div>
+    <div class="card" style="border-color:var(--gold);"><h4>결과</h4><p class="muted">11월 30일 승인. 승인 후 Lambda 함수 생성과 연동은 <span class="tag dev">개발 중</span></p></div>
+  </div>
+
+  <div class="dark" style="margin-top:5mm;">
+    <p class="k">요청한 저장소 정책 요지 · 계정 정보는 가림</p>
+<pre><span class="g">"Principal"</span>: { "Service": "lambda.amazonaws.com" },
+<span class="g">"Action"</span>:    [ "ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer" ],
+<span class="g">"Condition"</span>: { … "aws:sourceArn": "<span class="c">&lt;우리 계정의 Lambda 함수 ARN&gt;</span>" }</pre>
+  </div>
+
+  <p class="label">그 밖의 문제</p>
+  <table class="tight">
+    <tr><th style="width:24%;">문제</th><th style="width:28%;">원인</th><th>조치와 확인</th></tr>
+    <tr><td class="b" style="white-space:normal;">vision 메모리 한도(750MB) 근접</td><td>모델 로딩만으로 550~720MB 사용</td><td>anon과 캐시를 나눠 측정, vision 1GB·api 800MB로 재배분. 판정 5회 OOM 0회 <span class="tag real">실측</span></td></tr>
+    <tr><td class="b" style="white-space:normal;">SDK 직접 호출이 FastAPI에 안 닿음</td><td>Invoke는 HTTP가 아닌 JSON 이벤트</td><td>Lambda Web Adapter <code>AWS_LWA_PASS_THROUGH_PATH</code>로 연결, 로컬 재현으로 3가지 방식 점수 일치 확인</td></tr>
+    <tr><td class="b" style="white-space:normal;">실제 휴대폰에서 접속 불가</td><td>에뮬레이터 주소, 학교 Wi-Fi AP 격리, 내 IP만 허용한 8080</td><td>ping·nc로 구간 분리, 빌드 시 주소 주입·adb reverse, 보안 그룹 정리</td></tr>
+    <tr><td class="b" style="white-space:normal;">운영에서만 AI 미션 401</td><td>EC2 <code>.env</code>에 예시 키</td><td>키를 출력하지 않고 길이만 비교(25자 vs 14자), 유출 키 재발급·폐기</td></tr>
+    <tr><td class="b" style="white-space:normal;">예방: 컨테이너의 IAM 역할 수신</td><td>IMDS hop limit 1이면 응답 불가</td><td>컨테이너 안에서 IMDS 토큰 요청 200 확인, 운영 문서에 확인 명령 추가</td></tr>
+  </table>
+  <div class="foot"><span>맹한수 · AWS Cloud Engineer Portfolio</span><span class="pg">Cloud / <b>08</b> — 15</span></div>
+</section>
+
+<!-- 09 PERF + DEPLOY -->
+<section class="page">
+  <div class="top"><b>맹한수 / Cloud Engineer</b><span>Portfolio · 2026</span></div>
+  <p class="eyebrow">08 / HA'WE · 측정과 배포</p>
+  <h1>숫자에는 측정 조건을 함께 적었습니다.</h1>
+  <p class="lead">2GB 서버에서 남는 여유가 작다는 측정 결과가 사진 판정을 Lambda로 옮기는 근거가 됐습니다.</p>
+
+  <div class="panel" style="margin-top:6mm;">
+    <p class="label" style="margin-top:0;">실측 · docker stats · cgroup memory.stat</p>
+    <div class="grid3">
+      <div class="stat"><div class="num">0.14초</div><div class="cap">사진 판정 요청당 (첫 요청 0.23초), 1600×1200 JPEG 5회</div></div>
+      <div class="stat"><div class="num">OOM 0회</div><div class="cap">vision 한도 1GB, 실제(anon) 880~910MB, 판정 5회</div></div>
+      <div class="stat"><div class="num gold">약 85MB</div><div class="cap">api 800MB · vision 1GB 배분 후 OS·Docker 몫</div></div>
+    </div>
+  </div>
+
+  <figure style="margin-top:5mm;"><img src="../public/images/hawe-memory.webp" alt="t3.small 2GB 메모리 배분"><figcaption>t3.small 2GB 메모리 배분 — api 한도 800MB, vision 한도 1GB, OS·Docker 약 85MB</figcaption></figure>
+
+  <p class="label">배포 파이프라인 · 같은 이미지로 실행하고 커밋 번호로 되돌림</p>
+  <div class="grid5">
+    <div class="card" style="padding:3mm;"><p class="label" style="margin:0 0 1mm;">1 코드</p><p class="small">브랜치 + PR, Actions 워크플로 작성</p></div>
+    <div class="card" style="padding:3mm;"><p class="label" style="margin:0 0 1mm;">2 빌드</p><p class="small">PC에서 compose build, 비root·멀티 스테이지</p></div>
+    <div class="card" style="padding:3mm;"><p class="label" style="margin:0 0 1mm;">3 레지스트리</p><p class="small">비공개 GHCR, 커밋 번호 + latest 태그</p></div>
+    <div class="card" style="padding:3mm;"><p class="label" style="margin:0 0 1mm;">4 배포</p><p class="small">EC2에서 pull → up -d, 롤백은 이전 커밋 태그</p></div>
+    <div class="card" style="padding:3mm;"><p class="label" style="margin:0 0 1mm;">5 운영</p><p class="small">헬스체크, 자동 재시작, 로그 순환</p></div>
+  </div>
+  <p class="muted small" style="margin-top:3mm;">모델 파일(429MB)은 이미지에서 분리해 볼륨으로 연결합니다. GitHub Actions는 워크플로 작성까지이며, 작업 브랜치가 main에 머지되지 않아 실행 이력은 없습니다. 근거: <code>chore/containerize</code> · <code>feat/vision-lambda</code></p>
+
+  <div class="panel" style="margin-top:5mm;border-left:3px solid var(--gold);">
+    <h4>비용</h4>
+    <p class="muted">실제 청구액 자료가 없어 비용 절감 수치는 적지 않았습니다. VPC 밖 Lambda를 고른 이유인 NAT 게이트웨이 비용(월 약 4~5만 원)은 설계 단계의 <span class="tag est">예상치</span>입니다.</p>
+  </div>
+  <div class="foot"><span>맹한수 · AWS Cloud Engineer Portfolio</span><span class="pg">Cloud / <b>09</b> — 15</span></div>
+</section>
+
+<!-- 10 CASE 02 -->
+<section class="page">
+  <div class="top"><b>맹한수 / Cloud Engineer</b><span>Portfolio · 2026</span></div>
+  <p class="eyebrow">09 / 사례 연구 02</p>
+  <h1>한국관광가이드<span class="bar">|</span>권한을 정리한 관광 웹 서비스</h1>
+  <p class="lead">한국관광공사 공공 API로 관광지·축제·숙박·음식점을 찾고, 지도에 표시하고, 여행 일정을 달력으로 짭니다.</p>
+
+  <div class="dark" style="margin-top:6mm;">
+    <p class="k">요청 흐름 / 보안 검사 먼저</p>
+    <div class="flow">
+      <div class="box"><b>브라우저</b><span>HTML 10개 · 세션 쿠키</span></div><div class="arr">→</div>
+      <div class="box" style="border-color:var(--gold);"><b>SPRING BOOT</b><span>SecurityConfig → Controller → Service</span></div><div class="arr">→</div>
+      <div class="box"><b>MARIADB</b><span>MyBatis · schema.sql</span></div>
+    </div>
+    <p class="muted small" style="margin-top:3.5mm;">외부 API: 한국관광공사 TourAPI · 기상청 단기·중기예보 · 네이버 블로그 검색 · Claude API (키는 .env로 분리)</p>
+  </div>
+
+  <figure style="margin-top:5mm;"><img src="../public/images/tour-architecture.webp" alt="한국관광가이드 시스템 아키텍처" style="max-height:72mm;object-fit:contain;background:#fff;"><figcaption>Spring Boot 3.5 / MyBatis / MariaDB / Spring Security</figcaption></figure>
+
+  <div class="grid2" style="margin-top:5mm;gap:8mm;">
+    <div><p class="label" style="margin-top:0;">문제</p><h3>로그인만 하면 남의 일정이 보였습니다.</h3><p class="muted">주소의 번호만 바꾸면 다른 사람의 일정과 메모를 볼 수 있었고, AI 추천은 실제로 없는 장소를 낼 수 있었습니다.</p></div>
+    <div><p class="label" style="margin-top:0;">설계 선택</p><h3>권한은 서버에서, AI는 실제 장소 안에서.</h3><p class="muted">로그인이 필요한 API는 JSON 401, 남의 데이터는 “권한 없음”으로 막고, AI는 공공 API에서 모은 후보 안에서만 고르게 했습니다.</p></div>
+  </div>
+
+  <div class="meta3" style="margin-top:5mm;">
+    <div><div class="k">팀</div><div class="v">2명</div></div>
+    <div><div class="k">기간</div><div class="v">2026.05 ~</div><div class="s"><span class="tag dev">개발 중</span></div></div>
+    <div><div class="k">내 역할</div><div class="v">백엔드 · 보안 설정</div><div class="s">구조 / 권한 / 주요 기능</div></div>
+  </div>
+
+  <div class="panel" style="margin-top:4mm;">
+    <h4>내가 담당한 범위</h4>
+    <p class="muted">프로젝트 생성, 기능별 패키지(Package by Feature) 구조, JPA → MyBatis 전환과 <code>schema.sql</code>, Spring Security 권한과 JSON 401, 일정 본인 확인, FullCalendar 일정 달력, Claude API 코스 추천, 키워드 검색과 인기 검색어, 날씨·블로그 연동, 마이페이지, 아키텍처 문서.</p>
+  </div>
+  <div class="foot"><span>맹한수 · AWS Cloud Engineer Portfolio</span><span class="pg">Cloud / <b>10</b> — 15</span></div>
+</section>
+
+<!-- 11 TOUR DECISIONS -->
+<section class="page">
+  <div class="top"><b>맹한수 / Cloud Engineer</b><span>Portfolio · 2026</span></div>
+  <p class="eyebrow">10 / 한국관광가이드 · 설계 결정</p>
+  <h1>외부 API에 기대는 서비스라 실패를 먼저 나눴습니다.</h1>
+  <p class="lead">키가 없거나 요청이 몰려도 서비스 전체가 멈추지 않게 정한 규칙입니다.</p>
+
+  <p class="label">결정 규칙</p>
+  <table>
+    <tr><th style="width:15%;">항목</th><th>규칙</th><th style="width:28%;">이유</th></tr>
+    <tr><td class="b">AI 코스 추천</td><td>공공 API로 후보를 먼저 모으고 AI는 그 안에서만 선택, 고른 ID를 실제 장소 정보와 다시 합침</td><td>없는 장소가 추천되지 않게</td></tr>
+    <tr><td class="b">API 키 없음</td><td>AI 추천·블로그 후기만 503과 이유를 반환, 서버는 그대로 실행</td><td>키 하나 때문에 서비스 전체가 멈추지 않게</td></tr>
+    <tr><td class="b">요청 제한</td><td>시군구 목록은 서버 메모리에 저장, 시/도별 150ms 간격 조회, 검색은 입력 0.3초 후 전송</td><td>공공 API 초당 요청 제한, 글자마다 요청하지 않기</td></tr>
+    <tr><td class="b">인기 검색어</td><td>같은 사람·같은 검색어는 1분에 한 번만, 2글자 미만·30자 초과·미완성 한글 제외</td><td>한 사람 때문에 순위가 바뀌지 않게</td></tr>
+    <tr><td class="b">인기순</td><td>공공 API에 없어 즐겨찾기 수 + 리뷰 수로 직접 계산</td><td>공공 API에 인기순 정렬이 없음</td></tr>
+    <tr><td class="b">블로그 후기</td><td>제목·요약·작성자·날짜·링크만, 본문은 원문 링크로</td><td>다른 사람의 글 본문을 복사하지 않기</td></tr>
+  </table>
+
+  <p class="label" style="margin-top:9mm;">데이터 구조</p>
+  <div class="grid2" style="gap:4mm;">
+    <div class="card"><h4>users 중심 1:N</h4><p class="muted small">즐겨찾기, 리뷰, 방문 기록, 일정이 모두 <code>user_id</code> 외래키로 사용자에 묶입니다. 아이디·이메일은 유니크, 비밀번호는 BCrypt.</p></div>
+    <div class="card"><h4>일정 → 일정 항목</h4><p class="muted small"><code>schedules</code> 하나에 <code>schedule_items</code> 여러 개. 방문·종료 시각과 순서(<code>item_order</code>)로 하루 동선을 저장합니다.</p></div>
+    <div class="card"><h4>외부 데이터는 값으로 참조</h4><p class="muted small"><code>content_id</code>는 TourAPI의 contentId라 외래키를 걸지 않고 값으로만 참조합니다.</p></div>
+    <div class="card"><h4>search_logs</h4><p class="muted small">사용자와 연결하지 않은 독립 테이블. 인기 검색어 집계용으로 <code>created_at</code>에 인덱스를 걸었습니다.</p></div>
+  </div>
+  <div class="foot"><span>맹한수 · AWS Cloud Engineer Portfolio</span><span class="pg">Cloud / <b>11</b> — 15</span></div>
+</section>
+
+<!-- 12 TOUR TROUBLE -->
+<section class="page">
+  <div class="top"><b>맹한수 / Cloud Engineer</b><span>Portfolio · 2026</span></div>
+  <p class="eyebrow">11 / 한국관광가이드 · 트러블슈팅</p>
+  <h1>권한 확인이 빠진 한 곳을 찾아 막았습니다.</h1>
+  <p class="lead">수정·삭제에는 있던 본인 확인이 조회에만 빠져 있었습니다.</p>
+
+  <div class="grid2" style="margin-top:6mm;gap:4mm;">
+    <div class="panel" style="background:#fbeee9;">
+      <p class="label" style="margin:0 0 2mm;color:#b2401c;">위험 / 수정 전</p>
+      <p style="font-family:var(--mono);font-weight:600;">GET /api/schedules/{id}</p>
+      <p class="muted small" style="margin-top:1.5mm;">로그인한 누구나 번호만 바꿔(<code>/1</code>, <code>/2</code> …) 다른 사람의 일정과 메모를 조회</p>
+    </div>
+    <div class="panel" style="background:#f8f1dc;">
+      <p class="label" style="margin:0 0 2mm;">수정 후</p>
+      <p style="font-weight:800;">로그인 사용자 = 일정 주인?</p>
+      <p class="muted small" style="margin-top:1.5mm;">조회할 때 로그인한 사용자를 받아, 주인이 아니면 “권한 없음” 오류</p>
+    </div>
+  </div>
+
+  <table style="margin-top:7mm;">
+    <tr><th style="width:14%;">사례</th><th style="width:26%;">원인</th><th style="width:30%;">조치</th><th>검증</th></tr>
+    <tr><td class="b">남의 일정 조회</td><td>상세 조회가 일정 주인을 확인하지 않음</td><td>조회에 본인 확인 추가</td><td>JDK 21 컴파일, 화면은 이 주소를 쓰지 않아 영향 없음 확인</td></tr>
+    <tr><td class="b">이유 없는 500</td><td>오류를 한곳에서 처리하는 클래스 없음, 컨트롤러마다 try-catch가 다름</td><td><code>GlobalExceptionHandler</code>로 <code>IllegalArgumentException</code> → 400 + <code>{ message }</code></td><td>일정·즐겨찾기·리뷰·방문 기록에 적용, 기존 try-catch 컨트롤러 그대로 동작</td></tr>
+    <tr><td class="b">축제 정렬</td><td>페이지마다 따로 정렬</td><td>전체를 받아 정렬 후 페이지 분할</td><td>—</td></tr>
+    <tr><td class="b">빌드 실패</td><td>기본 JDK 17, <code>release version 21 not supported</code></td><td>JDK 21로 빌드</td><td>—</td></tr>
+  </table>
+
+  <p class="label" style="margin-top:9mm;">결과와 한계</p>
+  <div class="grid2" style="gap:4mm;">
+    <div class="card"><h4>결과</h4><ul class="dots small"><li>HTML 10개 페이지, 기능별 패키지 10개로 탐색·일정·AI 추천·후기 제공</li><li>로그인이 필요한 API는 401, 남의 데이터는 “권한 없음”</li></ul></div>
+    <div class="card"><h4>한계 · 다음 할 일</h4><ul class="dots small"><li>2026년 11월 작업 미커밋 → 커밋</li><li>AI 추천 조건 확장 후 실제 요청 미확인</li><li>테스트 1개, 헤더·특수문자 처리 중복 → 정리</li></ul></div>
+  </div>
+  <div class="foot"><span>맹한수 · AWS Cloud Engineer Portfolio</span><span class="pg">Cloud / <b>12</b> — 15</span></div>
+</section>
+
+<!-- 13 OPERATIONS -->
+<section class="page">
+  <div class="top"><b>맹한수 / Cloud Engineer</b><span>Portfolio · 2026</span></div>
+  <p class="eyebrow">12 / 운영 방식</p>
+  <h1>배포가 끝이 아니라, 다시 켜져도 살아 있어야 합니다.</h1>
+  <p class="lead">HA'WE 운영 서버에 실제로 적용한 설정과, 아직 없는 것을 함께 적었습니다.</p>
+
+  <p class="label">운영 점검 항목</p>
+  <table>
+    <tr><th style="width:13%;">영역</th><th>적용한 것</th><th style="width:27%;">확인 방법</th></tr>
+    <tr><td class="b">컨테이너</td><td>비root 실행, 멀티 스테이지 이미지, 메모리 한도(api 800MB · vision 1GB)</td><td><code>docker stats</code></td></tr>
+    <tr><td class="b">자동 복구</td><td>헬스체크, 자동 재시작(<code>unless-stopped</code>)</td><td>재부팅 후 점검 절차</td></tr>
+    <tr><td class="b">로그</td><td>로그 순환 설정</td><td><code>docker logs</code></td></tr>
+    <tr><td class="b">비밀값</td><td><code>.env</code>에만 보관, 이미지·git에 미포함, 레지스트리 토큰 분리</td><td>키 출력 없이 길이 비교</td></tr>
+    <tr><td class="b">권한</td><td>EC2 IAM 역할, IMDS 토큰 응답 확인</td><td>컨테이너 안에서 200 확인</td></tr>
+    <tr><td class="b">문서</td><td>구축 · 배포 · 롤백 · 문제 해결 운영 문서, 인프라 정리 문서</td><td>장애 후 절차 추가</td></tr>
+  </table>
+
+  <figure style="margin-top:6mm;"><img src="../public/images/hawe-deploy.webp" alt="컨테이너 배포 파이프라인" style="max-height:62mm;object-fit:contain;background:#fff;"><figcaption>같은 이미지로 로컬과 EC2를 실행하고, 커밋 번호 태그로 되돌림</figcaption></figure>
+
+  <div class="grid3" style="margin-top:6mm;">
+    <div class="card"><p class="label" style="margin:0 0 1mm;">보안</p><p class="small" style="font-weight:700;">열린 포트 2개 · 키 없는 서버 · 최소 권한 정책</p></div>
+    <div class="card"><p class="label" style="margin:0 0 1mm;">안정성</p><p class="small" style="font-weight:700;">헬스체크 · 자동 재시작 · LLM 실패 시 고정 문장</p></div>
+    <div class="card" style="background:var(--bg);"><p class="label" style="margin:0 0 1mm;color:#b2401c;">아직 없는 것</p><p class="small" style="font-weight:700;">HTTPS · CloudWatch 로그·알람 · 배포 자동 실행</p></div>
+  </div>
+
+  <p class="label">개선 계획</p>
+  <div class="grid5">
+    <div class="stat" style="border-color:var(--gold);"><div class="num" style="font-size:13pt;">1</div><div class="cap">Lambda 전환 마치고 지연·메모리 측정</div></div>
+    <div class="stat" style="border-color:var(--gold);"><div class="num" style="font-size:13pt;">2</div><div class="cap">ALB 또는 Nginx로 HTTPS</div></div>
+    <div class="stat" style="border-color:var(--gold);"><div class="num" style="font-size:13pt;">3</div><div class="cap">CloudWatch 로그와 알람</div></div>
+    <div class="stat" style="border-color:var(--gold);"><div class="num" style="font-size:13pt;">4</div><div class="cap">SSH 대신 SSM Session Manager</div></div>
+    <div class="stat" style="border-color:var(--gold);"><div class="num" style="font-size:13pt;">5</div><div class="cap">GitHub Actions로 EC2 배포까지</div></div>
+  </div>
+  <div class="foot"><span>맹한수 · AWS Cloud Engineer Portfolio</span><span class="pg">Cloud / <b>13</b> — 15</span></div>
+</section>
+
+<!-- 14 DECISIONS -->
+<section class="page">
+  <div class="top"><b>맹한수 / Cloud Engineer</b><span>Portfolio · 2026</span></div>
+  <p class="eyebrow">13 / 결정 기록</p>
+  <h1>결정의 근거와 아직 풀지 못한 문제도 적습니다.</h1>
+  <p class="lead">무엇을 골랐는지만큼, 그 선택으로 무엇을 포기했는지가 중요하다고 생각합니다.</p>
+
+  <p class="label">결정 기록</p>
+  <table>
+    <tr><th style="width:27%;">결정</th><th>이유</th><th style="width:31%;">남은 제약 · 다음 검증</th></tr>
+    <tr><td class="b" style="white-space:normal;">EC2에서는 빌드하지 않고 받기만</td><td>2GB 메모리를 빌드에 쓰지 않기 위해</td><td>배포를 직접 실행 → Actions 자동화</td></tr>
+    <tr><td class="b" style="white-space:normal;">사진 판정을 VPC 밖 Lambda로</td><td>2GB 서버 여유 약 85MB, NAT 게이트웨이 불필요</td><td>RDS에 닿지 않아 S3 키만 전달 → 전환 후 지연 측정</td></tr>
+    <tr><td class="b" style="white-space:normal;">미션 발행은 EC2에 남김</td><td>발행에 RDS 필요, VPC 안 Lambda는 NAT 비용, 그룹마다 발행 시각이 다름</td><td>스케줄러가 api 컨테이너에 묶여 있음</td></tr>
+    <tr><td class="b" style="white-space:normal;">사진은 presigned URL</td><td>EC2 트래픽을 줄이고 버킷은 비공개 유지</td><td>—</td></tr>
+    <tr><td class="b" style="white-space:normal;">AI는 실제 장소 안에서만</td><td>없는 장소 추천 방지</td><td>조건 확장 후 실제 요청 확인 필요</td></tr>
+  </table>
+
+  <p class="label" style="margin-top:9mm;">프로젝트별 내 담당</p>
+  <div class="grid2" style="gap:4mm;">
+    <div class="card"><h4 style="font-size:10pt;">HA'WE (하위)</h4><ul class="dots"><li>EC2·RDS·S3·IAM 구성과 보안 그룹</li><li>Docker 이미지·Compose·GHCR 배포</li><li>장애 원인 추적과 메모리 측정</li><li>Lambda·ECR 전환과 권한 요청</li></ul></div>
+    <div class="card"><h4 style="font-size:10pt;">한국관광가이드</h4><ul class="dots"><li>패키지 구조와 MyBatis 전환</li><li>Spring Security 권한과 본인 확인</li><li>Claude API 코스 추천</li><li>일정 달력·검색·외부 API 연동</li></ul></div>
+  </div>
+
+  <div class="dark" style="margin-top:8mm;padding:6mm 7mm;">
+    <p class="k">일하는 원칙</p>
+    <p style="font-size:14pt;font-weight:800;line-height:1.4;letter-spacing:-0.02em;">“일단 열어 두기”보다<br><span style="color:var(--gold-bright);">“닫은 채로 연결하는 방법 찾기”</span>로.</p>
+    <p class="muted small" style="margin-top:3mm;">막힌 권한은 우회하지 않고 필요한 최소 범위로 요청하고, 판단은 측정한 값으로 합니다.</p>
+  </div>
+  <div class="foot"><span>맹한수 · AWS Cloud Engineer Portfolio</span><span class="pg">Cloud / <b>14</b> — 15</span></div>
+</section>
+
+<!-- 15 CONTACT -->
+<section class="page closing">
+  <div class="top"><b>맹한수 / Cloud Engineer</b><span>Portfolio · 2026</span></div>
+  <p class="eyebrow">14 / 연락처 · 지원 정보</p>
+  <h1 class="big">작은 서버에서도<br>안전하게<br><em>운영합니다.</em></h1>
+  <p class="lead" style="font-size:9.6pt;margin-top:4mm;">열어야 할 것과 닫아야 할 것을 구분하고, 장애와 성능을 측정한 근거로 판단하는 클라우드 엔지니어가 되겠습니다.</p>
+
+  <p class="label" style="margin-top:9mm;">지원자 정보</p>
+  <table>
+    <tr><th style="width:18%;">구분</th><th>내용</th></tr>
+    <tr><td class="b">이름</td><td>맹한수</td></tr>
+    <tr><td class="b">지원 직무</td><td>AWS Cloud Engineer (신입)</td></tr>
+    <tr><td class="b">핵심 기술</td><td>EC2 · RDS · S3 · IAM · Lambda · ECR · Docker · Docker Compose · GHCR · Spring Boot · MySQL</td></tr>
+    <tr><td class="b">학력</td><td>신구대학교 컴퓨터소프트웨어학과 · 2027.02 졸업 예정</td></tr>
+    <tr><td class="b">AWS 자격증</td><td>SAA · SOA · DVA · DEA · MLA (Associate 5개 전 종목), CLF · AIF</td></tr>
+    <tr><td class="b">국가자격</td><td>네트워크관리사 2급 · 컴퓨터활용능력 2급 · 리눅스마스터 2급 1차 합격</td></tr>
+    <tr><td class="b">학술 · 교육</td><td>2026 한국인공지능융합기술학회 추계학술대회 논문 · NXT Cloud AWS AI Practitioner · AWS 생성형 AI 과정 3종</td></tr>
+    <tr><td class="b">이메일</td><td>aodtn929@gmail.com</td></tr>
+    <tr><td class="b">전화</td><td>010-4575-8591</td></tr>
+    <tr><td class="b">GitHub</td><td>github.com/Maenghansoo1</td></tr>
+    <tr><td class="b">포트폴리오</td><td>maenghansoo1.github.io/portfolio_m</td></tr>
+    <tr><td class="b">프로젝트</td><td>HA'WE(하위) (Sapphire) · 한국관광가이드 (local-connect)</td></tr>
+  </table>
+
+  <div style="margin-top:9mm;">
+    <p class="muted">읽어 주셔서 감사합니다.</p>
+    <p style="font-family:var(--serif);font-style:italic;font-size:17pt;color:var(--gold-deep);margin-top:1mm;">Hansoo Maeng</p>
+    <p style="font-family:var(--mono);font-size:7pt;letter-spacing:0.16em;font-weight:600;">맹한수 · AWS CLOUD ENGINEER</p>
+  </div>
+  <div class="foot"><span>맹한수 · AWS Cloud Engineer Portfolio</span><span class="pg">Cloud / <b>15</b> — 15</span></div>
+</section>
+
+</body>
+</html>

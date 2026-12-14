@@ -28,16 +28,18 @@ const siteDescription =
   "맹한수의 포트폴리오. AWS와 Docker로 안정적이고 비용 효율적인 인프라를 구성하는 클라우드 엔지니어입니다.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  // 정적 이미지 경로에는 Next.js가 basePath(/portfolio_m)를 자동으로 붙이므로
+  // 기준 주소는 도메인까지만 둔다. (경로까지 넣으면 /portfolio_m/portfolio_m/ 으로 중복됨)
+  metadataBase: new URL(new URL(siteUrl).origin),
   title: {
     default: "맹한수 — AWS Cloud Engineer",
     template: "%s — 맹한수",
   },
   description: siteDescription,
-  alternates: { canonical: "/" },
+  alternates: { canonical: `${siteUrl}/` },
   openGraph: {
     type: "website",
-    url: siteUrl,
+    url: `${siteUrl}/`,
     siteName: "맹한수",
     title: "맹한수 — AWS Cloud Engineer",
     description: siteDescription,

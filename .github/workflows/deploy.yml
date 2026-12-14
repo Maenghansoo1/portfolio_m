@@ -22,7 +22,9 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          # lock 파일을 npm 11로 만들었기 때문에 npm 11이 포함된 Node 24 사용
+          # (Node 22의 npm 10은 lock 파일 불일치로 npm ci 실패)
+          node-version: 24
           cache: npm
 
       - name: Configure Pages

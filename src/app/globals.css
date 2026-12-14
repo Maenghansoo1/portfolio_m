@@ -966,7 +966,6 @@ a.contact-social:hover, a.contact-social:focus-visible { transform: translateY(-
 /* 오른쪽 위: PDF 다운로드(왼쪽) + View source(오른쪽)를 나란히 */
 .source-links { position: fixed; top: 25px; right: max(20px, calc((100vw - 1380px) / 2)); z-index: 119; display: flex; gap: 10px; }
 .source-links .source-link { position: static; }
-.source-link-pdf svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 900px) { .source-links { display: none; } }
 
 /* 프로젝트 화면: 검정 배경 없이 앱은 폰만, 웹은 사이트 화면만 */

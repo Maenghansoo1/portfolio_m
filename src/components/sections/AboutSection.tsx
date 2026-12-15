@@ -34,7 +34,7 @@ export function AboutSection() {
                 <span>{profile.role}</span>
               </div>
               <a className="about-cv" href={resume.href} download={resume.fileName} data-cursor="interactive">
-                {resume.label} <span aria-hidden="true">↓</span>
+                {resume.label}
               </a>
             </div>
           </Reveal>

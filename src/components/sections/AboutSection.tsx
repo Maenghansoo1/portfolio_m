@@ -10,7 +10,6 @@ export function AboutSection() {
       <div className="site-shell">
         <Reveal>
           <header className="section-heading about-heading">
-            <p className="section-eyebrow heading-tagline">02 / 옮기고, 지키고, 운영합니다.</p>
             <h2>소개</h2>
           </header>
         </Reveal>

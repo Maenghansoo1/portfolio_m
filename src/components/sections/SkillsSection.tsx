@@ -9,7 +9,6 @@ export function SkillsSection() {
         <Reveal>
           <div className="dark-heading-row">
             <div>
-              <p className="section-eyebrow heading-tagline">03 / 코드에서 클라우드까지.</p>
               <h2>기술</h2>
             </div>
             <p>프로젝트에서 직접 다뤄 본 기술입니다.<br />개발부터 컨테이너 배포, AWS 운영까지 이어서 다룹니다.</p>

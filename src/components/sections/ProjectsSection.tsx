@@ -10,7 +10,6 @@ export function ProjectsSection() {
         <Reveal>
           <div className="projects-header">
             <div>
-              <p className="section-eyebrow heading-tagline">04 / 이유가 있는 인프라.</p>
               <h2>프로젝트</h2>
             </div>
             <p>직접 구성하고 운영하는 프로젝트입니다.</p>

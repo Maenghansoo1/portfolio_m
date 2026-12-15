@@ -1,7 +1,7 @@
 import type { CertTile } from "@/content/site";
 import { asset } from "@/lib/asset";
 
-// 자격증 배지. AWS는 공식 배지 이미지(public/certs, aws.amazon.com/certification 제공), 국가공인 자격증은 분야 아이콘.
+// 자격증 배지. AWS는 공식 배지 이미지(aws.amazon.com/certification), 국가공인 자격증은 주관 기관 공식 로고(각 기관 홈페이지). 모두 public/certs.
 function AwsBadge({ code, name, tone }: { code: string; name: string; tone: CertTile["tone"] }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
@@ -37,8 +37,25 @@ function IconBadge({ icon, label }: { icon: NonNullable<CertTile["icon"]>; label
   );
 }
 
+const ISSUER_LOGO = {
+  icqa: { w: 94, h: 33, alt: "한국정보통신자격협회(ICQA) 로고" },
+  kait: { w: 140, h: 138, alt: "한국정보통신진흥협회(KAIT) 로고" },
+  kcci: { w: 48, h: 35, alt: "대한상공회의소 로고" },
+} as const;
+
+function IssuerBadge({ logo }: { logo: NonNullable<CertTile["logo"]> }) {
+  const meta = ISSUER_LOGO[logo];
+  return (
+    <span className="cert-badge cert-badge--issuer">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={asset(`/certs/issuer-${logo}.png`)} alt={meta.alt} width={meta.w} height={meta.h} loading="lazy" />
+    </span>
+  );
+}
+
 export function CertBadge({ tile }: { tile: CertTile }) {
   if (tile.code) return <AwsBadge code={tile.code} name={tile.name} tone={tile.tone} />;
+  if (tile.logo) return <IssuerBadge logo={tile.logo} />;
   if (tile.icon) return <IconBadge icon={tile.icon} label={tile.name} />;
   return null;
 }

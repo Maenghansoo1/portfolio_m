@@ -78,7 +78,7 @@ export type Skill = {
   accent: "gold" | "cyan" | "violet" | "orange";
 };
 
-export type CertTile = { name: string; meta: string; note?: string; tone: "associate" | "foundational" | "national"; code?: string; icon?: "network" | "linux" | "sheet" };
+export type CertTile = { name: string; meta: string; note?: string; tone: "associate" | "foundational" | "national"; code?: string; icon?: "network" | "linux" | "sheet"; logo?: "icqa" | "kait" | "kcci" };
 
 export type Credential = {
   logo?: string;
@@ -185,9 +185,9 @@ export const certificateGroups: readonly { id: string; title: string; items: rea
     id: "national",
     title: "국가공인 자격증",
     items: [
-      { id: "network-2", kind: "certificate", tile: { icon: "network", name: "네트워크관리사 2급", meta: "2026.12", note: "국가공인 민간자격", tone: "national" }, title: "네트워크관리사 2급", issuer: "한국정보통신자격협회", period: "2026.12", detail: "국가공인 민간자격" },
-      { id: "linux-master-2", kind: "certificate", tile: { icon: "linux", name: "리눅스마스터 2급", meta: "1차 합격 2026.11", note: "국가공인 민간자격", tone: "national" }, title: "리눅스마스터 2급 (1차 합격)", issuer: "한국정보통신진흥협회", period: "2026.11", detail: "국가공인 민간자격" },
-      { id: "comp-2", kind: "certificate", tile: { icon: "sheet", name: "컴퓨터활용능력 2급", meta: "2026.12", note: "국가기술자격", tone: "national" }, title: "컴퓨터활용능력 2급", issuer: "대한상공회의소", period: "2026.12", detail: "국가기술자격" },
+      { id: "network-2", kind: "certificate", tile: { icon: "network", logo: "icqa", name: "네트워크관리사 2급", meta: "2026.12", note: "국가공인 민간자격", tone: "national" }, title: "네트워크관리사 2급", issuer: "한국정보통신자격협회", period: "2026.12", detail: "국가공인 민간자격" },
+      { id: "linux-master-2", kind: "certificate", tile: { icon: "linux", logo: "kait", name: "리눅스마스터 2급", meta: "1차 합격 2026.11", note: "국가공인 민간자격", tone: "national" }, title: "리눅스마스터 2급 (1차 합격)", issuer: "한국정보통신진흥협회", period: "2026.11", detail: "국가공인 민간자격" },
+      { id: "comp-2", kind: "certificate", tile: { icon: "sheet", logo: "kcci", name: "컴퓨터활용능력 2급", meta: "2026.12", note: "국가기술자격", tone: "national" }, title: "컴퓨터활용능력 2급", issuer: "대한상공회의소", period: "2026.12", detail: "국가기술자격" },
     ],
   },
 ];

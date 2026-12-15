@@ -1,6 +1,8 @@
 import { Reveal } from "@/components/motion/Reveal";
-import { CredentialList } from "@/components/sections/CredentialList";
+import { CertBadge } from "@/components/sections/CertBadge";
 import { certificateGroups } from "@/content/site";
+
+const TIER_LABEL = { associate: "Associate", foundational: "Foundational", national: "" } as const;
 
 export function CertificationsSection() {
   return (
@@ -17,7 +19,29 @@ export function CertificationsSection() {
         </Reveal>
         <Reveal delay={0.1}>
           {certificateGroups.map((group) => (
-            <CredentialList key={group.id} heading={group.title} items={group.items} />
+            <div key={group.id} className="cert-group">
+              <h3 className="credentials-heading">{group.title}</h3>
+              <ul className={`cert-grid cert-grid--${group.id}`}>
+                {group.items.map((item) => {
+                  const tile = item.tile;
+                  if (!tile) return null;
+                  // AWS는 코드가 배지에 있으니 날짜만 남긴다.
+                  const when = tile.code ? tile.meta.replace(`${tile.code} `, "") : tile.meta;
+                  const label = TIER_LABEL[tile.tone] || item.issuer;
+                  return (
+                    <li key={item.id} className={`cert-card cert-card--${tile.tone}`}>
+                      <CertBadge tile={tile} />
+                      <div className="cert-card-body">
+                        <span className="cert-card-tier">{label}</span>
+                        <strong>{tile.name}</strong>
+                        {tile.note ? <span className="cert-card-note">{tile.note}</span> : null}
+                      </div>
+                      <span className="cert-card-date">{when}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           ))}
         </Reveal>
       </div>

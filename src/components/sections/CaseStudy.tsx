@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import type { CaseFigure, CaseSection } from "@/content/site";
+import type { CaseFigure, CaseSection, CaseVisual } from "@/content/site";
 
 export function CaseStudy({
   sections,
@@ -47,8 +47,10 @@ export function CaseStudy({
             ))}
           </div>
           <div className="case-body" role="tabpanel" key={section.title}>
+            {section.lead ? <CaseVisualView visual={section.lead} /> : null}
             {section.intro ? <p className="case-intro">{section.intro}</p> : null}
             {section.figure ? <CaseFigureView figure={section.figure} /> : null}
+            {section.visuals?.map((visual, index) => <CaseVisualView key={`${visual.kind}-${index}`} visual={visual} />)}
             {section.items ? (
               <ul className="case-items">
                 {section.items.map((item, itemIndex) => (
@@ -85,4 +87,119 @@ function CaseFigureView({ figure }: { figure: CaseFigure }) {
       ) : null}
     </figure>
   );
+}
+
+function VisualLabel({ text }: { text?: string }) {
+  return text ? <p className="cv-label">{text}</p> : null;
+}
+
+function CaseVisualView({ visual }: { visual: CaseVisual }) {
+  switch (visual.kind) {
+    case "screens":
+      return (
+        <figure className="cv cv-screens">
+          <ol>
+            {visual.items.map((item, index) => (
+              <li key={item.src}>
+                <div className="cv-phone">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={item.src} alt={item.alt} loading="lazy" width={269} height={586} />
+                </div>
+                <span><b>{String(index + 1).padStart(2, "0")}</b> {item.label}</span>
+              </li>
+            ))}
+          </ol>
+          {visual.caption ? <figcaption>{visual.caption}</figcaption> : null}
+        </figure>
+      );
+    case "flow":
+      return (
+        <div className="cv cv-flow-wrap">
+          <VisualLabel text={visual.label} />
+          <ol className="cv-flow">
+            {visual.steps.map((step, index) => (
+              <li key={step.title} className={step.accent ? "is-accent" : undefined}>
+                <strong><span>{index + 1}</span>{step.title}</strong>
+                <small>{step.body}</small>
+              </li>
+            ))}
+          </ol>
+        </div>
+      );
+    case "table":
+      return (
+        <div className="cv">
+          <VisualLabel text={visual.label} />
+          <div className="cv-table-scroll">
+            <table className="cv-table">
+              <thead>
+                <tr>{visual.columns.map((column) => <th key={column} scope="col">{column}</th>)}</tr>
+              </thead>
+              <tbody>
+                {visual.rows.map((row) => (
+                  <tr key={row.join("|")}>
+                    {row.map((cell, index) => (index === 0 ? <th key={index} scope="row">{cell}</th> : <td key={index}>{cell}</td>))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
+    case "diagram":
+      return (
+        <figure className="cv cv-diagram">
+          <VisualLabel text={visual.label} />
+          <div className="cv-diagram-grid" style={{ "--cv-cols": visual.columns.map((column) => (column.wide ? "1.6fr" : "1fr")).join(" ") } as React.CSSProperties}>
+            {visual.columns.map((column) => (
+              <section key={column.title} className="cv-col">
+                <h5>{column.title}</h5>
+                <div className={`cv-boxes${column.wide ? " is-wide" : ""}`}>
+                  {column.boxes.map((box) => (
+                    <div key={box.title} className={`cv-box${box.tone ? ` is-${box.tone}` : ""}`}>
+                      {box.tag ? <em>{box.tag}</em> : null}
+                      <strong>{box.title}</strong>
+                      {box.lines?.map((line) => <span key={line}>{line}</span>)}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+          {visual.edges ? (
+            <ul className="cv-edges">
+              {visual.edges.map((edge) => {
+                const [path, ...rest] = edge.split(" · ");
+                return <li key={edge}><b>{path}</b>{rest.join(" · ")}</li>;
+              })}
+            </ul>
+          ) : null}
+          {visual.caption ? <figcaption>{visual.caption}</figcaption> : null}
+        </figure>
+      );
+    case "bars":
+      return (
+        <figure className="cv cv-bars">
+          <div className="cv-bar-groups">
+            {visual.groups.map((group) => (
+              <section key={group.title} className="cv-bar-group">
+                <h5>{group.title}</h5>
+                {group.unit ? <p className="cv-unit">{group.unit}</p> : null}
+                <ul>
+                  {group.rows.map((row, index) => (
+                    <li key={`${row.label}-${index}`}>
+                      <span className="cv-bar-label">{row.label}{row.sub ? <small>{row.sub}</small> : null}</span>
+                      <span className="cv-bar-track"><span className={`cv-bar is-${row.tone ?? "dark"}`} style={{ width: `${row.pct}%` }} /></span>
+                      <b>{row.display}</b>
+                    </li>
+                  ))}
+                </ul>
+                {group.note ? <p className="cv-unit">{group.note}</p> : null}
+              </section>
+            ))}
+          </div>
+          {visual.caption ? <figcaption>{visual.caption}</figcaption> : null}
+        </figure>
+      );
+  }
 }

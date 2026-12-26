@@ -41,9 +41,25 @@ export type CaseFigure = { src: string; alt: string; caption?: string; width: nu
 
 export type CaseItem = { head?: string; body: string; points?: readonly string[]; figure?: CaseFigure };
 
+// 사례 연구 안에서 이미지 대신 코드로 그리는 시각 요소
+export type DiagramBox = { title: string; lines?: readonly string[]; tag?: string; tone?: "dark" | "accent" | "dashed" };
+export type DiagramColumn = { title: string; wide?: boolean; boxes: readonly DiagramBox[] };
+export type BarRow = { label: string; sub?: string; display: string; pct: number; tone?: "dark" | "light" | "muted" };
+export type BarGroup = { title: string; unit?: string; rows: readonly BarRow[]; note?: string };
+
+export type CaseVisual =
+  | { kind: "screens"; items: readonly { src: string; alt: string; label: string }[]; caption?: string }
+  | { kind: "flow"; label?: string; steps: readonly { title: string; body: string; accent?: boolean }[] }
+  | { kind: "table"; label?: string; columns: readonly string[]; rows: readonly (readonly string[])[] }
+  | { kind: "diagram"; label?: string; columns: readonly DiagramColumn[]; edges?: readonly string[]; caption?: string }
+  | { kind: "bars"; groups: readonly BarGroup[]; caption?: string };
+
 export type CaseSection = {
   title: string;
+  // 설명보다 먼저 보여 줄 시각 요소 (예: 앱 화면)
+  lead?: CaseVisual;
   intro?: string;
+  visuals?: readonly CaseVisual[];
   items?: readonly CaseItem[];
   note?: string;
   figure?: CaseFigure;
@@ -287,25 +303,61 @@ export const timelineGroups: readonly { id: string; title: string; items: readon
 const haweCase: readonly CaseSection[] = [
   {
     title: "개요",
-    intro:
-      "소규모 그룹(최대 6명)에 매일 AI 미션이 열리고, 내가 먼저 답해야 그룹원의 답을 볼 수 있는 일상 공유 앱입니다. 저는 이 서비스를 AWS에 올려 운영하는 일을 맡았습니다.",
-    figure: {
-      src: asset("/images/hawe-flow.webp"),
-      alt: "사진 미션 한 번이 지나가는 길: 미션 발행, 제출, 저장과 즉시 응답, Lambda 비동기 적합도 판정, 별이 댓글",
-      caption: "사진 미션 한 번이 지나가는 길",
-      width: 1374,
-      height: 126,
+    lead: {
+      kind: "screens",
+      items: [
+        { src: asset("/images/hawe-app-login.webp"), alt: "HA'WE 로그인 화면", label: "로그인" },
+        { src: asset("/images/hawe-app-invite.webp"), alt: "6자리 초대 코드 입력 화면", label: "초대 코드" },
+        { src: asset("/images/hawe-app-groups.webp"), alt: "내 그룹 목록 화면", label: "그룹 목록" },
+        { src: asset("/images/hawe-app-mission.webp"), alt: "오늘의 미션과 참여 현황 화면", label: "오늘의 미션" },
+        { src: asset("/images/hawe-app-camera.webp"), alt: "사진 미션 촬영 화면", label: "촬영" },
+      ],
+      caption: "앱 화면 · 디자인 시안 (화면 구현은 팀원 담당)",
     },
+    intro:
+      "소규모 그룹(연인, 가족, 친구, 최대 6명)에 매일 정해진 시각마다 AI가 만든 사진, 글, 그림 미션이 열리고, 내가 먼저 답해야 그룹원의 답을 볼 수 있는 일상 공유 앱입니다. 사진 미션은 이미지 AI가 주제에 맞는지 판단해 마스코트 '별이'가 칭찬 댓글을 남깁니다.",
+    visuals: [
+      {
+        kind: "flow",
+        label: "사용 흐름",
+        steps: [
+          { title: "가입 · 그룹", body: "그룹을 만들거나 6자리 초대 코드로 참여" },
+          { title: "미션 도착", body: "정해진 시각에 AI가 만든 미션이 열림" },
+          { title: "답하기", body: "사진, 글, 그림으로 1인 1회 제출", accent: true },
+          { title: "잠금 해제", body: "그룹원의 답과 집계 결과가 열림" },
+          { title: "소통 · 기록", body: "반응, 댓글, 콕 찌르기, 달력 도장" },
+        ],
+      },
+    ],
     items: [
-      { head: "주요 기능", body: "정해진 시각의 AI 미션 발행, 상호 공개, 사진 주제 적합도 AI 판정, 댓글과 알림" },
-      { head: "내 담당 기술", body: "EC2, RDS, S3, IAM, Lambda, ECR, Docker Compose, GHCR, GitHub Actions" },
-      { head: "팀 기술", body: "Spring Boot, MySQL, FastAPI, ONNX(CLIP), Bedrock, Kotlin, SwiftUI" },
+      { head: "잠금", body: "내가 그 미션에 답하기 전에는 그룹원의 답과 집계가 블러 처리되어 보이지 않습니다." },
+      { head: "미션 발행", body: "그룹마다 하루 1~5개, 정한 시각에 서버가 자동으로 엽니다. 미션은 사용자가 아니라 AI가 만듭니다." },
+      { head: "미션 형식", body: "사진 3종, 글 5종(삼행시, 밸런스 게임 등), 그림 2종. 관계마다 어울리는 톤과 금지 주제가 다릅니다." },
+      { head: "마스코트 '별이'", body: "AI 계정이 사진, 그림 제출물에 칭찬 댓글을 남깁니다. 점수나 부정 평가는 보여 주지 않습니다." },
     ],
     note: "설계와 구현은 2026 한국인공지능융합기술학회 추계학술대회 논문으로도 정리했습니다.",
   },
   {
+    title: "문제와 해결",
+    intro:
+      "청년 고립 문제에서 출발했습니다. 혼자 지내는 청년이 늘면서 가까운 사람과의 연락이 줄고, 일상을 먼저 공유하는 데 부담을 느낍니다.\n그래서 소규모 그룹에 매일 정해진 시각에 가벼운 미션을 발행하고, 먼저 답해야 그룹원의 답이 공개되도록 해 일상 공유의 부담을 낮췄습니다.",
+    visuals: [
+      {
+        kind: "table",
+        label: "네 가지 문제와 해결 방향",
+        columns: ["문제", "요구사항", "해결"],
+        rows: [
+          ["대화 계기 부재", "매일 자동으로 대화 주제 제공", "관계에 맞춘 AI 일일 미션"],
+          ["먼저 올리는 부담", "모두가 같은 조건으로 공유", "제출 후 공개되는 잠금 피드"],
+          ["참여 동기 부족", "참여를 유도하고 보상하는 장치", "콕 찌르기, 도장, 배지"],
+          ["관계 소원", "함께한 기록을 쌓아 관계 유지", "그룹 달력, 월별 인사이트"],
+        ],
+      },
+    ],
+  },
+  {
     title: "내 역할",
-    intro: "로컬에서 돌던 서버를 AWS로 옮기고 Docker로 운영하게 만든 뒤, 무거운 사진 판정을 Lambda로 떼어 냈습니다.",
+    intro: "기능 개발은 팀원들이 맡았고, 저는 그 결과물이 실제 서버에서 안전하고 가볍게 돌아가도록 만드는 일을 맡았습니다.",
     items: [
       { head: "AWS 인프라 구축", body: "EC2, RDS(외부 접근 차단), 비공개 S3를 구성하고, 서버에는 AWS 키 없이 IAM 역할로 접근합니다." },
       { head: "컨테이너화, CI", body: "api를 비루트, 멀티 스테이지 이미지로 만들고, GitHub Actions → 비공개 GHCR → EC2로 배포되게 했습니다." },
@@ -315,31 +367,158 @@ const haweCase: readonly CaseSection[] = [
     note: "앱, 백엔드 기능, DB 스키마, AI 모델은 팀원이 맡았고, 저는 이것들을 운영 환경에 올리고 연결했습니다.",
   },
   {
-    title: "아키텍처",
-    intro: "메모리 2GB 서버 한 대라는 제약 안에서, 데이터는 RDS와 S3에 맡기고, 가끔만 쓰이는 무거운 판정은 Lambda로 떼어 냈습니다.",
-    figure: {
-      src: asset("/images/hawe-architecture.webp"),
-      alt: "HA'WE 인프라 아키텍처: Android, iOS 앱 → EC2 t3.small의 api 컨테이너 → RDS MySQL, S3 비공개 버킷, Lambda hawe-vision, LLM 게이트웨이",
-      caption: "운영 구성, 2026.12.23 기준",
-      width: 1374,
-      height: 908,
-    },
+    title: "앱 아키텍처",
+    intro:
+      "네이티브 앱 2종이 Spring Boot 서버의 REST API를 쓰고, 서버는 기능별 패키지와 계층 구조로 나뉩니다. 오래 걸리는 후처리는 DB 커밋 뒤 비동기로, 정기 작업은 서버 안 스케줄러가 맡습니다.",
+    visuals: [
+      {
+        kind: "diagram",
+        columns: [
+          {
+            title: "클라이언트",
+            boxes: [
+              { title: "iOS 앱", lines: ["SwiftUI"] },
+              { title: "Android 앱", lines: ["Kotlin · Compose"] },
+              { title: "기기 안 AI", lines: ["그림 인식 · LiteRT, Core ML", "업로드 전 얼굴 가림"] },
+            ],
+          },
+          {
+            title: "보안 · 연결",
+            boxes: [
+              { title: "REST API", lines: ["HTTP · JSON · /api/**"] },
+              { title: "Spring Security", lines: ["JWT 무상태 인증", "액세스 30분 · 갱신 14일"] },
+              { title: "시도 제한", lines: ["초대 코드 10분 10회"] },
+              { title: "공통 오류 응답", lines: ["{ code, message }"] },
+            ],
+          },
+          {
+            title: "애플리케이션 · Spring Boot 4",
+            wide: true,
+            boxes: [
+              { title: "Controller → Service → Mapper", lines: ["요청 · 응답 / 업무 규칙 / SQL(MyBatis)"] },
+              { title: "기능별 패키지 16개", tone: "dark", lines: ["인증 · 회원 · 그룹 · 초대", "미션 · 틀 선택 · 제출 · AI 판정", "댓글 · 반응 · 콕 찌르기 · 알림 · 달력"] },
+              { title: "커밋 후 이벤트 (비동기)", lines: ["제출 → 사진 판정 · 별이 반응", "댓글 · 콕 찌르기 → 알림"] },
+              { title: "자동 작업 (스케줄러)", lines: ["매분 미션 발행 · 마감", "매월 1일 그룹 인사이트"] },
+              { title: "실패하면 대체", lines: ["AI 미션 실패 → 고정 문장", "사진 판정 2회 실패 → 기록 후 건너뜀"] },
+            ],
+          },
+          {
+            title: "데이터 · 외부",
+            boxes: [
+              { title: "MySQL (RDS)", lines: ["Flyway v10 · 테이블 21개"] },
+              { title: "Amazon S3", lines: ["사진 · 그림 원본"] },
+              { title: "비전 AI", lines: ["Lambda · CLIP(ONNX)"] },
+              { title: "LLM", lines: ["Bedrock · Claude Haiku"] },
+            ],
+          },
+        ],
+        caption: "애플리케이션 구성 · main 브랜치 코드 기준 (앱과 백엔드 구현은 팀원 담당)",
+      },
+    ],
+    items: [
+      { head: "계층 구조", body: "패키지마다 controller → service → dao(MyBatis) → domain/dto. 오류는 공통 처리기가 { code, message }로 응답합니다." },
+      { head: "커밋 후 비동기", body: "제출 저장이 확정된 뒤에만 판정과 알림이 실행되어, 저장이 취소되면 후처리도 생기지 않고 응답은 기다리지 않습니다." },
+      { head: "설정으로 켜고 끄기", body: "틀 선택 실험, 배지 발행, 검색어 AI 확장 같은 기능은 기본으로 꺼 두고 환경 변수로 켭니다." },
+    ],
+  },
+  {
+    title: "배포 아키텍처",
+    intro: "메모리 2GB 서버 한 대라는 제약 안에서, 데이터는 관리형 서비스(RDS, S3)에 맡기고, 서버는 Docker로 실행하고, 가끔만 쓰이는 무거운 판정은 Lambda로 떼어 냈습니다.",
+    visuals: [
+      {
+        kind: "diagram",
+        columns: [
+          {
+            title: "클라이언트",
+            boxes: [
+              { title: "Android 앱", lines: ["Kotlin · Compose"] },
+              { title: "iOS 앱", lines: ["SwiftUI"] },
+            ],
+          },
+          {
+            title: "AWS · 서울 리전",
+            wide: true,
+            boxes: [
+              { title: "EC2 t3.small", tag: "VPC", tone: "dark", lines: ["탄력적 IP · 메모리 2GB · IAM 역할", "Docker Compose · api 컨테이너(800MB)", "이미지는 GHCR에서 받기만 (빌드 안 함)"] },
+              { title: "RDS MySQL 8.4", tag: "VPC", lines: ["외부 접근 차단 (Public = No)", "3306은 같은 보안 그룹만"] },
+              { title: "Lambda · hawe-vision", tag: "VPC 밖", tone: "accent", lines: ["컨테이너 이미지 · CLIP(ONNX)", "3,008MB · 제한 60초 · 이미지는 ECR"] },
+              { title: "S3 · 비공개 버킷", tag: "VPC 밖", lines: ["사진 · 그림 원본", "presigned URL(1시간) · IAM 역할로 접근"] },
+            ],
+          },
+          {
+            title: "외부 서비스",
+            boxes: [
+              { title: "LLM 게이트웨이", lines: ["LiteLLM → Bedrock", "Claude Haiku · 실패 시 고정 문장"] },
+              { title: "배포 경로", tone: "dashed", lines: ["GitHub Actions → GHCR → EC2", "PC → ECR → Lambda"] },
+            ],
+          },
+        ],
+        edges: [
+          "앱 → EC2 · HTTP 8080, REST · JWT (유일한 공개 입구)",
+          "EC2 → RDS · JDBC 3306, 같은 보안 그룹만 허용",
+          "EC2 → Lambda · SDK Invoke, 커밋 후 비동기",
+          "Lambda → S3 · 사진 읽기 (S3 키만 전달)",
+          "앱 ← S3 · presigned URL로 직접 받기 (EC2를 거치지 않음)",
+        ],
+        caption: "운영 구성 · 2026.12.23 기준 · 골드 테두리: 이번에 전환한 부분",
+      },
+      {
+        kind: "flow",
+        label: "사진 미션 한 번이 지나가는 길",
+        steps: [
+          { title: "미션 발행", body: "스케줄러 → LLM 문장" },
+          { title: "제출", body: "앱 → EC2 (얼굴 가림 후)" },
+          { title: "저장 · 즉시 응답", body: "S3 원본 + RDS 기록" },
+          { title: "적합도 판정", body: "커밋 후 Lambda 비동기", accent: true },
+          { title: "별이 댓글", body: "점수는 숨기고 칭찬만" },
+        ],
+      },
+      {
+        kind: "flow",
+        label: "배포 경로 · API 서버 (자동)",
+        steps: [
+          { title: "PR", body: "Actions가 빌드만 검사" },
+          { title: "main 머지", body: "api 이미지 빌드" },
+          { title: "GHCR (비공개)", body: "커밋 SHA + latest 태그", accent: true },
+          { title: "EC2", body: "compose pull · up -d" },
+          { title: "확인", body: "헬스체크 UP" },
+        ],
+      },
+      {
+        kind: "flow",
+        label: "배포 경로 · 사진 판정 (수동)",
+        steps: [
+          { title: "PC에서 빌드", body: "Lambda용 Dockerfile" },
+          { title: "ECR", body: "SHA 태그로 push" },
+          { title: "Lambda", body: "EC2 CLI로 설정 · 갱신", accent: true },
+          { title: "직접 호출 시험", body: "점수 JSON 확인" },
+          { title: "전환", body: ".env 한 줄" },
+        ],
+      },
+    ],
     items: [
       { head: "입구는 하나", body: "앱은 EC2의 8080으로만 들어옵니다. RDS, Lambda, S3는 인터넷에서 바로 닿지 않습니다." },
       { head: "데이터는 서버 밖", body: "DB는 RDS, 사진은 S3에 둬서 EC2를 교체하거나 재시작해도 데이터가 남습니다." },
-      { head: "사진은 S3에서 직접", body: "앱은 presigned URL로 S3에서 사진을 받아, 사진 트래픽이 EC2를 거치지 않습니다." },
-      { head: "판정은 기다리지 않게", body: "제출은 저장 즉시 응답하고, 판정은 Lambda에서 비동기로 돌아 콜드 스타트가 사용자에게 보이지 않습니다." },
+      { head: "판정은 기다리지 않게", body: "제출은 저장 즉시 응답하고, 판정은 커밋 뒤 따로 돌아 콜드 스타트(24~35초)가 사용자에게 보이지 않습니다." },
+      { head: "되돌리기", body: "이전 커밋 태그로 이미지를 다시 실행하고, Lambda는 .env에서 함수 이름을 지우면 기존 방식으로 돌아갑니다." },
     ],
   },
   {
     title: "핵심 결정과 트레이드오프",
-    figure: {
-      src: asset("/images/hawe-security.webp"),
-      alt: "외부 노출 지도: 8080 전체 허용, 22 내 IP만, 3306 같은 보안 그룹만, 그 외 차단. S3와 Lambda는 공개 주소 없음, 서버에 AWS 키 없음",
-      caption: "인터넷에서 닿는 문은 8080, 22 두 개",
-      width: 1374,
-      height: 534,
-    },
+    visuals: [
+      {
+        kind: "table",
+        label: "외부 노출 지도 · 인터넷에서 닿는 문은 8080, 22 두 개",
+        columns: ["입구", "허용 범위", "대상", "의미"],
+        rows: [
+          ["8080", "전체 허용", "api 컨테이너", "앱 사용자 전체가 쓰는 유일한 공개 입구"],
+          ["22", "내 IP만", "SSH", "관리자 PC에서만 서버에 접속"],
+          ["3306", "같은 보안 그룹만", "RDS", "소스를 IP가 아니라 보안 그룹 자신으로 지정"],
+          ["S3 · Lambda", "공개 주소 없음", "IAM 역할", "presigned URL과 SDK 호출로만 접근"],
+          ["그 외", "차단", "—", "DB 직접 접속, 다른 모든 포트"],
+        ],
+      },
+    ],
     items: [
       { head: "1) 여는 문은 두 개, 서버에 키는 없게", body: "8080만 전체에 열고 22는 내 IP만 허용했습니다. S3와 Lambda는 공개 주소 없이 EC2 IAM 역할로만 접근합니다.", points: ["대가: 도메인이 없어 8080이 HTTP로 열려 있습니다."] },
       { head: "2) EC2에서는 빌드하지 않고 받기만", body: "이미지는 GitHub Actions에서 빌드하고, EC2는 읽기 전용 토큰으로 받아 실행만 합니다.", points: ["이유: 2GB 서버의 메모리를 빌드에 쓰지 않고, 서버가 뚫려도 이미지를 바꿀 수 없게 하려고."] },
@@ -406,34 +585,38 @@ const haweCase: readonly CaseSection[] = [
   {
     title: "성능",
     intro: "설계를 바꿀 때마다 메모리와 응답 시간을 운영 서버에서 직접 재서 판단했습니다.",
-    figure: {
-      src: asset("/images/hawe-memory.webp"),
-      alt: "Lambda 전환 전후 EC2 메모리, 사진 판정 1회 처리 시간, vision 컨테이너 메모리 한도 재조정, Lambda 설정 결정",
-      caption: "측정: free -m, docker stats, Lambda 실행 로그",
-      width: 1374,
-      height: 1070,
-    },
-    items: [
-      { head: "EC2 여유 메모리", body: "355MB → 1,303MB (Lambda 전환 전후)" },
-      { head: "사진 판정 시간", body: "웜 0.24~0.40초, 콜드 24~35초 (비동기라 사용자 대기 없음)" },
-      { head: "컨테이너 메모리", body: "api 290MB + vision 899MB → api 261MB만" },
+    visuals: [
+      {
+        kind: "bars",
+        groups: [
+          {
+            title: "Lambda 전환 전후 EC2 메모리",
+            unit: "MB · free -m · t3.small 전체 약 1.9GB",
+            rows: [
+              { label: "여유", sub: "전환 전", display: "355", pct: 19, tone: "light" },
+              { label: "여유", sub: "전환 후", display: "1,303", pct: 69, tone: "dark" },
+              { label: "사용", sub: "전환 전", display: "1,399", pct: 74, tone: "light" },
+              { label: "사용", sub: "전환 후", display: "467", pct: 25, tone: "dark" },
+            ],
+            note: "컨테이너: api 290 + vision 899MB → api 261MB만",
+          },
+          {
+            title: "사진 판정 1회 처리 시간",
+            unit: "초 · 로그 눈금 0.1 → 100",
+            rows: [
+              { label: "컨테이너 시절", sub: "요청당 평균", display: "0.14", pct: 5, tone: "muted" },
+              { label: "Lambda 웜", sub: "최소", display: "0.24", pct: 13, tone: "dark" },
+              { label: "Lambda 웜", sub: "최대", display: "0.40", pct: 20, tone: "dark" },
+              { label: "Lambda 콜드", sub: "첫 호출", display: "24.0", pct: 79, tone: "light" },
+              { label: "Lambda 콜드", sub: "첫 호출", display: "34.9", pct: 85, tone: "light" },
+            ],
+            note: "웜은 컨테이너보다 약간 느리지만, 판정이 비동기라 사용자 대기 시간에는 영향이 없습니다.",
+          },
+        ],
+        caption: "측정: free -m, docker stats, Lambda 실행 로그(REPORT)",
+      },
     ],
-    note: "부하 테스트는 하지 않았고, 측정 횟수가 적어 관측 범위로 적었습니다.",
-  },
-  {
-    title: "배포",
-    figure: {
-      src: asset("/images/hawe-deploy.webp"),
-      alt: "배포 경로: API 서버는 PR 검사, main 머지, GHCR, EC2 pull, 헬스체크 자동. 사진 판정은 PC 빌드, ECR, Lambda 갱신, 직접 호출 시험, .env 전환 수동",
-      caption: "API 서버는 자동, 사진 판정은 수동",
-      width: 1374,
-      height: 458,
-    },
-    items: [
-      { head: "API 서버", body: "PR은 빌드 검사, main 머지 때 이미지를 GHCR에 올리고, EC2에서 받아 실행한 뒤 헬스체크로 확인합니다." },
-      { head: "사진 판정", body: "Lambda 이미지를 ECR에 올리고, 직접 호출로 점수를 확인한 뒤 설정 한 줄로 전환합니다." },
-      { head: "되돌리기", body: "이전 커밋 태그로 이미지를 다시 실행하고, Lambda는 설정에서 함수 이름을 지우면 기존 방식으로 돌아갑니다." },
-    ],
+    note: "부하 테스트는 하지 않았고, 측정 횟수가 적어(웜 3회, 콜드 2회) 관측 범위로 적었습니다.",
   },
   {
     title: "결과와 회고",

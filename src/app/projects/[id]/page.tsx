@@ -50,27 +50,33 @@ export default async function ProjectPage({ params }: Props) {
       <AdaptiveCursor />
       <main id="main-content" className="project-page section-light" data-theme="light">
         <div className="site-shell">
-          <Link href="/#projects" className="project-page-back" data-cursor="interactive">
-            <span aria-hidden="true">←</span> 프로젝트 목록
-          </Link>
-          <header className="project-page-head">
-            <div className="project-meta-row">
-              <span className="project-status-badge">{project.status === "In progress" ? "개발 중" : "완료"}</span>
-              <span className="project-role">{project.role} / {project.team} / {project.period}</span>
-            </div>
-            <h1>{name}</h1>
-            {subtitle ? <p className="project-page-subtitle">{subtitle}</p> : null}
-            <p className="project-page-summary">{project.summary}</p>
-            <div className="project-links">
-              {project.links.map((link) => (
-                <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="project-action-btn" data-cursor="interactive">
-                  {link.label}
-                  <span aria-hidden="true">↗</span>
-                </a>
-              ))}
-            </div>
-          </header>
-          <CaseStudy tabs={project.caseStudy!} />
+          <CaseStudy
+            tabs={project.caseStudy!}
+            back={
+              <Link href="/#projects" className="project-page-back" data-cursor="interactive">
+                <span aria-hidden="true">←</span> 프로젝트 목록
+              </Link>
+            }
+            head={
+              <header className="project-page-head">
+                <div className="project-meta-row">
+                  <span className="project-status-badge">{project.status === "In progress" ? "개발 중" : "완료"}</span>
+                  <span className="project-role">{project.role} / {project.team} / {project.period}</span>
+                </div>
+                <h1>{name}</h1>
+                {subtitle ? <p className="project-page-subtitle">{subtitle}</p> : null}
+                <p className="project-page-summary">{project.summary}</p>
+                <div className="project-links">
+                  {project.links.map((link) => (
+                    <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="project-action-btn" data-cursor="interactive">
+                      {link.label}
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  ))}
+                </div>
+              </header>
+            }
+          />
           {next !== project ? (
             <Link href={`/projects/${next.id}/`} className="project-page-next" data-cursor="interactive">
               <small>다음 프로젝트</small>

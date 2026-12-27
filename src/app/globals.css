@@ -1356,12 +1356,38 @@ html.custom-cursor-ready dialog.dg-dialog button, html.custom-cursor-ready dialo
 .project-page-head h1 { margin: 0; font-size: clamp(2.4rem, 6vw, 4.6rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.04em; }
 .project-page-subtitle { margin: 0; font-size: clamp(1.05rem, 1.8vw, 1.4rem); font-weight: 650; line-height: 1.45; word-break: keep-all; }
 .project-page-summary { margin: 0; color: var(--muted); font-size: 1.1rem; line-height: 1.7; white-space: pre-line; word-break: keep-all; }
-.project-page .case-study { border: 0; padding: 0; scroll-margin-top: 0; }
-.project-page .case-tabs { position: sticky; top: 0; z-index: 5; padding-top: 10px; background: var(--bg); }
+.project-page .case-study { border: 0; padding: 0; }
+/* 넓은 화면: 왼쪽에 고정된 세로 목차 */
+.case-layout { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 0 56px; align-items: start; }
+.case-side { position: sticky; top: 44px; max-height: calc(100svh - 60px); overflow-y: auto; }
+.case-main { min-width: 0; }
+.case-top { scroll-margin-top: 44px; }
+.case-side .case-tabs { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 2px; margin: 34px 0 0; border: 0; border-left: 1px solid rgb(17 17 17 / 0.12); padding: 0; }
+.case-side .case-tabs button { margin: 0 0 0 -1px; border: 0; border-left: 2px solid transparent; padding: 9px 0 9px 16px; text-align: left; font-size: 1.05rem; box-shadow: none; }
+.case-side .case-tabs button.is-active { border-left-color: var(--ink); }
+.case-side .case-subtabs { display: grid; gap: 0; margin: 0 0 6px; }
+.case-side .case-subtabs button { padding: 6px 0 6px 30px; font-size: 0.96rem; }
+.case-side .case-subtabs button.is-active { border-left-color: var(--gold); }
+.case-side .case-tabs button:focus-visible { outline-offset: -2px; }
+.case-main .project-page-head { margin-top: 6px; }
+/* 좁은 화면: 위쪽에 고정된 가로 목차 */
+@media (max-width: 960px) {
+  .case-layout { display: flex; flex-direction: column; align-items: stretch; }
+  .case-side, .case-main { display: contents; }
+  .case-layout .project-page-back { align-self: flex-start; }
+  .case-layout .project-page-head { order: 1; margin: 24px 0 30px; }
+  .case-top { order: 2; scroll-margin-top: 0; }
+  .case-side .case-tabs { order: 3; position: sticky; top: 0; z-index: 5; flex-flow: row wrap; gap: 2px 18px; margin: 0 0 24px; border-left: 0; border-bottom: 1px solid rgb(17 17 17 / 0.12); padding: 10px 0 0; background: var(--bg); }
+  .case-side .case-tabs button { margin: 0; border: 0; border-bottom: 2px solid transparent; padding: 9px 0 10px; font-size: 0.92rem; }
+  .case-side .case-tabs button.is-active { border-bottom-color: var(--ink); }
+  .case-side .case-subtabs { order: 1; display: flex; flex-basis: 100%; gap: 2px 16px; margin: 0; }
+  .case-side .case-subtabs button.is-active { border-bottom-color: var(--gold); }
+  .case-layout .case-body { order: 4; }
+}
 .project-page-next { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-top: 1px solid var(--ink); padding: 26px 0 0; }
 .project-page-next small { color: var(--muted); font-size: 0.95rem; font-weight: 600; }
 .project-page-next strong { font-size: clamp(1.3rem, 2.6vw, 2rem); font-weight: 800; letter-spacing: -0.02em; }
 .project-page-next strong span { display: inline-block; transition: transform 0.3s ease; }
 .project-page-next:hover strong span, .case-trigger:hover .case-trigger-arrow { transform: translateX(6px); }
 .case-trigger-arrow { font-size: 1.2rem; line-height: 1; transition: transform 0.3s ease; }
-@media (max-width: 640px) { .project-page { padding: 20px 0 70px; } .project-page-head { margin: 24px 0 30px; } }
+@media (max-width: 640px) { .project-page { padding: 20px 0 70px; } }

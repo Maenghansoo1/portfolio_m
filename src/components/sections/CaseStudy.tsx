@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState, type ReactNode } from "react";
 import { DiagramView } from "@/components/sections/Diagram";
 import type { CaseFigure, CaseSection, CaseTab, CaseVisual } from "@/content/site";
 
-export function CaseStudy({ tabs }: { tabs: readonly CaseTab[] }) {
+export function CaseStudy({ tabs, back, head }: { tabs: readonly CaseTab[]; back: ReactNode; head: ReactNode }) {
   const [active, setActive] = useState(0);
   const [part, setPart] = useState(0);
   const topRef = useRef<HTMLDivElement>(null);
@@ -20,44 +20,50 @@ export function CaseStudy({ tabs }: { tabs: readonly CaseTab[] }) {
   }
 
   return (
-    <div className="case-study" ref={topRef}>
-      <div className="case-tabs" role="tablist" aria-label="프로젝트 상세 항목">
-        {tabs.map((item, index) => (
-          <button
-            key={item.title}
-            type="button"
-            role="tab"
-            aria-selected={index === active}
-            className={index === active ? "is-active" : undefined}
-            onClick={() => show(index, 0)}
-          >
-            {item.title}
-          </button>
-        ))}
-      </div>
-      {tab.split ? (
-        <div className="case-subtabs" role="tablist" aria-label={`${tab.title} 세부 항목`}>
-          {tab.sections.map((item, index) => (
-            <button
-              key={item.title}
-              type="button"
-              role="tab"
-              aria-selected={index === part}
-              className={index === part ? "is-active" : undefined}
-              onClick={() => show(active, index)}
-            >
-              {item.title}
-            </button>
+    <div className="case-study case-layout">
+      <div className="case-side">
+        {back}
+        <nav className="case-tabs" aria-label="프로젝트 상세 항목">
+          {tabs.map((item, index) => (
+            <Fragment key={item.title}>
+              <button
+                type="button"
+                aria-current={index === active ? "true" : undefined}
+                className={index === active ? "is-active" : undefined}
+                onClick={() => show(index, 0)}
+              >
+                {item.title}
+              </button>
+              {index === active && item.split ? (
+                <div className="case-subtabs" role="group" aria-label={`${item.title} 세부 항목`}>
+                  {item.sections.map((section, sectionIndex) => (
+                    <button
+                      key={section.title}
+                      type="button"
+                      aria-current={sectionIndex === part ? "true" : undefined}
+                      className={sectionIndex === part ? "is-active" : undefined}
+                      onClick={() => show(index, sectionIndex)}
+                    >
+                      {section.title}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </Fragment>
           ))}
-        </div>
-      ) : null}
-      <div className="case-body" role="tabpanel" key={`${tab.title}-${tab.split ? part : 0}`}>
+        </nav>
+      </div>
+      <div className="case-main">
+        {head}
+        <div className="case-top" ref={topRef} />
+        <div className="case-body" key={`${tab.title}-${tab.split ? part : 0}`}>
         {shown.map((section) => (
           <section key={section.title} className="case-section">
             {shown.length > 1 ? <h2>{section.title}</h2> : null}
             <CaseSectionView section={section} />
           </section>
         ))}
+      </div>
       </div>
     </div>
   );

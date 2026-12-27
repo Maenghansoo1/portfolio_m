@@ -369,7 +369,7 @@ const haweSections: readonly CaseSection[] = [
       {
         kind: "list",
         items: [
-          { head: "기간", body: "2026.09 ~ 2026.12 (인프라 작업은 2026.10부터)" },
+          { head: "기간", body: "2026.09 ~ 2026.12" },
           { head: "팀", body: "Sapphire Developers (4인), KAICTS 학술대회 논문, 신구 EXPO 출품" },
           { head: "역할", body: "배포, 인프라 담당. AWS 인프라 구축(EC2, RDS, S3, IAM), 보안 그룹 구성, Docker 이미지와 Compose 운영, GitHub Actions 이미지 빌드, 사진 판정 Lambda 전환, 장애 대응과 배포 런북 작성" },
           { head: "기술 (팀 전체)", body: "AWS(EC2, RDS, S3, IAM, Lambda, ECR), Docker, GHCR, GitHub Actions, Java 25, Spring Boot 4, Spring Security, MyBatis, Flyway, MySQL, MariaDB, Amazon Bedrock, Python FastAPI, ONNX Runtime, LiteRT, Core ML, Solidity, web3j, SwiftUI, Jetpack Compose" },
@@ -806,7 +806,7 @@ export const projects: readonly Project[] = [
     title: "HA'WE — AI 미션으로 일상을 나누는 소규모 그룹 앱",
     summary: "로컬 서버를 AWS로 옮겨 Docker로 운영하고,\n사진 판정을 Lambda로 떼어 내 EC2 여유 메모리를 355MB → 1,303MB로 늘렸습니다.",
     role: "배포, 인프라 (AWS, Docker, CI)",
-    period: "2026.10 ~ 2026.12",
+    period: "2026.09 ~ 2026.12",
     team: "4명",
     stack: ["EC2", "RDS", "S3", "IAM", "Lambda", "ECR", "Docker", "GitHub Actions"],
     status: "Completed",

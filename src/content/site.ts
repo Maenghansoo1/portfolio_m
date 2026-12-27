@@ -141,7 +141,7 @@ export const profile: Profile = {
   statement: ["HANSOO", "MAENG"],
   heroIntro: "AWS Cloud Engineer\nInfra & Backend",
   shortBio:
-    "HA'WE의 배포와 인프라를 맡아, 로컬 서비스를 AWS와 Docker로 옮겨 운영합니다.\nDB와 저장소는 밖에 열지 않고, 장애는 수치로 확인합니다.",
+    "AWS와 Docker로 서비스를 배포하고, 안정적으로 운영하는 일에 집중합니다.\n꼭 필요한 문만 열고, 문제가 생기면 수치로 원인을 찾습니다.",
   principle: "열지 않고 연결하는 인프라를 만듭니다.",
   facts: [
     { label: "관심 분야", value: "보안과 비용을 함께 고려하는 클라우드 인프라 구성" },

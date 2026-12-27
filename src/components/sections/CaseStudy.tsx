@@ -1,13 +1,12 @@
 "use client";
 
-import { Fragment, useRef, useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { DiagramView } from "@/components/sections/Diagram";
 import type { CaseFigure, CaseSection, CaseTab, CaseVisual } from "@/content/site";
 
 export function CaseStudy({ tabs, back, head }: { tabs: readonly CaseTab[]; back: ReactNode; head: ReactNode }) {
   const [active, setActive] = useState(0);
   const [part, setPart] = useState(0);
-  const topRef = useRef<HTMLDivElement>(null);
   const tab = tabs[active];
   const shown = tab.split ? [tab.sections[part]] : tab.sections;
 
@@ -15,8 +14,7 @@ export function CaseStudy({ tabs, back, head }: { tabs: readonly CaseTab[]; back
   function show(nextTab: number, nextPart: number) {
     setActive(nextTab);
     setPart(nextPart);
-    const top = topRef.current;
-    if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ behavior: "instant", block: "start" });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   return (
@@ -54,8 +52,8 @@ export function CaseStudy({ tabs, back, head }: { tabs: readonly CaseTab[]; back
         </nav>
       </div>
       <div className="case-main">
-        {head}
-        <div className="case-top" ref={topRef} />
+        {/* 프로젝트 이름과 요약은 첫 탭에서만 보여 준다. */}
+        {active === 0 ? head : <h1 className="sr-only">{tab.title}</h1>}
         <div className="case-body" key={`${tab.title}-${tab.split ? part : 0}`}>
         {shown.map((section) => (
           <section key={section.title} className="case-section">

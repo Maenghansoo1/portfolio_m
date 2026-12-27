@@ -247,12 +247,20 @@ export const activities: readonly Credential[] = [
     kind: "activity",
     title: "신구대학교 컴퓨터소프트웨어학과 과대표",
     period: "2025.03 ~ 2026.12",
+    bullets: [
+      "학과와 학생들 사이에서 공지와 일정을 전달하고, 의견을 모아 전했습니다.",
+      "수업과 학과 행사에 필요한 사항을 정리하고 조율했습니다.",
+    ],
   },
   {
     id: "student-council",
     kind: "activity",
     title: "신구대학교 컴퓨터소프트웨어학과 학생회",
     period: "2024.03 ~ 2025.03",
+    bullets: [
+      "학과 행사를 함께 준비하고 진행했습니다.",
+      "구성원들과 역할을 나눠 맡으며 협업했습니다.",
+    ],
   },
   {
     id: "club",

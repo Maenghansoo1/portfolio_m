@@ -1244,22 +1244,6 @@ a.contact-social:hover .contact-social-text strong, a.contact-social:focus-visib
 .cv-table td { color: var(--muted); }
 .cv-table td:last-child { color: var(--ink); font-weight: 650; }
 
-.cv-diagram { border: 1px solid #dfdad5; border-radius: 16px; padding: 18px; background: var(--bg); }
-.cv-diagram-grid { display: grid; grid-template-columns: var(--cv-cols); gap: 26px; }
-.cv-col { position: relative; display: grid; align-content: start; gap: 10px; border: 1px solid #d4cfca; border-radius: 12px; padding: 12px; background: rgb(255 255 255 / 0.45); }
-.cv-col + .cv-col::before { content: "→"; position: absolute; top: 50%; left: -20px; transform: translateY(-50%); color: #a8a29d; font-weight: 700; }
-.cv-col h5 { margin: 0 0 2px; color: var(--muted); font-size: 0.8rem; font-weight: 700; line-height: 1.3; }
-.cv-boxes { display: grid; gap: 8px; }
-.cv-boxes.is-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.cv-boxes.is-wide > .cv-box:first-child { grid-column: 1 / -1; }
-.cv-box { position: relative; display: grid; gap: 2px; border: 1px solid #cfc9c3; border-radius: 9px; padding: 10px 11px; background: #fff; }
-.cv-box strong { color: var(--ink); font-size: 0.9rem; line-height: 1.35; }
-.cv-box span { color: var(--muted); font-size: 0.78rem; line-height: 1.45; }
-.cv-box em { justify-self: start; margin-bottom: 3px; border-radius: 99px; padding: 1px 7px; background: var(--bg-deep); color: var(--muted); font-size: 0.68rem; font-weight: 650; line-height: 1.5; font-style: normal; }
-.cv-box.is-dashed { border-style: dashed; background: transparent; }
-.cv-edges { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 22px; margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid #d4cfca; list-style: none; }
-.cv-edges li { color: var(--muted); font-size: 0.84rem; line-height: 1.5; }
-.cv-edges b { margin-right: 8px; color: var(--ink); font-size: 0.82rem; font-weight: 750; }
 
 .cv-bar-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .cv-bar-group { border: 1px solid #dfdad5; border-radius: 14px; padding: 18px; background: var(--bg); }
@@ -1277,8 +1261,6 @@ a.contact-social:hover .contact-social-text strong, a.contact-social:focus-visib
 .cv-bar-group li > b { color: var(--ink); font: 650 0.9rem/1 var(--font-geist-mono), monospace; text-align: right; }
 
 @media (max-width: 1100px) {
-  .cv-diagram-grid { grid-template-columns: 1fr 1fr; }
-  .cv-col + .cv-col::before { display: none; }
 }
 @media (max-width: 900px) {
   .cv-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -1289,25 +1271,12 @@ a.contact-social:hover .contact-social-text strong, a.contact-social:focus-visib
   .cv-screens li { flex: 0 0 30%; scroll-snap-align: start; }
 }
 @media (max-width: 640px) {
-  .cv-diagram { padding: 12px; }
-  .cv-diagram-grid { grid-template-columns: 1fr; gap: 12px; }
-  .cv-boxes.is-wide { grid-template-columns: 1fr; }
   .cv-screens li { flex-basis: 40%; }
   .cv-bar-group li { grid-template-columns: 88px minmax(0, 1fr) 46px; gap: 8px; }
 }
 
 /* 사례 연구: ERD, 목록, 마이그레이션 이력 */
 .cv-table td.is-code { color: var(--ink); font: 500 0.84rem/1.55 var(--font-geist-mono), monospace; white-space: nowrap; }
-.cv-erd { border: 1px solid #dfdad5; border-radius: 16px; padding: 18px; background: var(--bg); }
-.cv-erd-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; }
-.cv-erd-col { display: grid; gap: 10px; }
-.cv-erd-col h5 { margin: 0; color: var(--muted); font-size: 0.8rem; font-weight: 700; }
-.cv-erd-table { overflow: hidden; border: 1px solid #cfc9c3; border-radius: 9px; background: #fff; }
-.cv-erd-table strong { display: block; padding: 7px 10px; border-bottom: 1px solid #cfc9c3; color: var(--ink); font: 650 0.8rem/1.4 var(--font-geist-mono), monospace; }
-.cv-erd-table ul { display: grid; gap: 1px; margin: 0; padding: 6px 10px; list-style: none; }
-.cv-erd-table li { display: flex; justify-content: space-between; gap: 8px; color: var(--ink); font: 400 0.74rem/1.55 var(--font-geist-mono), monospace; }
-.cv-erd-table li em { flex: none; color: var(--muted); font-style: normal; font-family: inherit; }
-.cv-erd-table small { display: block; padding: 0 10px 7px; color: var(--muted); font-size: 0.7rem; line-height: 1.4; }
 .cv-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; margin: 0; padding: 0; list-style: none; }
 .cv-list li { display: grid; gap: 3px; padding-left: 12px; border-left: 2px solid #dfdad5; }
 .cv-list strong { color: var(--ink); font-size: 0.95rem; }
@@ -1323,11 +1292,49 @@ a.contact-social:hover .contact-social-text strong, a.contact-social:focus-visib
 .cv-versions li.cv-range::after { right: 0; }
 @media (max-width: 1100px) { .cv-erd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
-  .cv-erd { padding: 12px; }
   .cv-list { grid-template-columns: 1fr; }
-  .cv-erd-grid { gap: 10px; }
-  .cv-erd-table li { font-size: 0.68rem; }
   .cv-table td.is-code { white-space: normal; word-break: break-all; font-size: 0.78rem; }
 }
 @media (max-width: 460px) { .cv-erd-grid { grid-template-columns: 1fr; } }
 .case-body > * { min-width: 0; }
+
+/* 사례 연구: ERD와 아키텍처 그림 (SVG) */
+.dg-panel { overflow-x: auto; background: #e2e2dc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.05 0.6' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.6 0 0 0 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E"); }
+.dg-svg { display: block; width: 100%; min-width: 660px; height: auto; font-family: var(--font-manrope), "Pretendard", "Malgun Gothic", sans-serif; word-break: normal; }
+.dg-backdrop { fill: transparent; }
+.dg-group { pointer-events: none; }
+.dg-group rect { fill: none; stroke: #84847e; stroke-width: 1; }
+.dg-group rect.is-dash-dot { stroke-dasharray: 8 3 2 3; }
+.dg-group text { fill: #55554f; font-size: 10px; font-weight: 500; }
+.dg-edge { fill: none; stroke: #262624; stroke-width: 1; pointer-events: none; transition: opacity 0.2s ease; }
+.dg-edge circle { fill: #e2e2dc; }
+.dg-edge polyline.is-dashed { stroke-dasharray: 4 3; }
+.dg-edge.is-active { stroke: #000; stroke-width: 2.2; }
+.dg-label { pointer-events: none; transition: opacity 0.2s ease; }
+.dg-label text { fill: #55554f; stroke: #e2e2dc; stroke-width: 4; paint-order: stroke; font-size: 9.5px; font-weight: 500; }
+.dg-node { cursor: pointer; transition: opacity 0.2s ease; }
+.dg-node rect { fill: #ecece6; stroke: #262624; stroke-width: 1; }
+.dg-node line { stroke: #262624; stroke-width: 1; }
+.dg-node.is-bold rect { stroke-width: 2; }
+.dg-node.is-dashed rect { stroke-dasharray: 4 3; }
+.dg-node:hover rect { fill: #f7f7f3; }
+.dg-node.is-selected rect { fill: #fff; stroke-width: 2.4; }
+.dg-node:focus { outline: none; }
+.dg-node:focus-visible rect { stroke: var(--gold-deep); stroke-width: 2.4; }
+.dg-title { fill: #1b1b19; font-size: 11px; font-weight: 700; }
+.dg-sub { fill: #5a5a54; font-size: 10.2px; font-weight: 500; }
+.dg-key { fill: #1b1b19; font-size: 10px; font-weight: 700; }
+.dg-field { fill: #262624; font-size: 10.2px; font-weight: 500; }
+.dg-footnote { fill: #55554f; font-size: 11px; font-weight: 500; }
+.dg-edge.is-dim, .dg-label.is-dim { opacity: 0.13; }
+.dg-node.is-dim { opacity: 0.32; }
+.cv figcaption.dg-caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; font-size: 0.92rem; }
+.dg-caption button, .dg-close { border: 0; border-bottom: 1px solid currentColor; padding: 0; background: none; color: var(--ink); font: 650 0.92rem/1.4 inherit; font-family: inherit; cursor: pointer; }
+.dg-dialog { width: min(1500px, 96vw); max-width: 96vw; max-height: 94vh; border: 0; border-radius: 14px; padding: 0; background: var(--bg); overflow: auto; overscroll-behavior: contain; }
+.dg-dialog::backdrop { background: rgb(17 17 17 / 0.7); }
+.dg-dialog-body { display: grid; gap: 10px; padding: 14px; }
+.dg-close { justify-self: end; position: sticky; top: 0; }
+.dg-dialog .dg-svg { min-width: 900px; }
+html.custom-cursor-ready dialog.dg-dialog, html.custom-cursor-ready dialog.dg-dialog * { cursor: auto !important; }
+html.custom-cursor-ready dialog.dg-dialog button, html.custom-cursor-ready dialog.dg-dialog .dg-node * { cursor: pointer !important; }
+

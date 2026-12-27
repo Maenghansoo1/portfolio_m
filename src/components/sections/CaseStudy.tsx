@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { DiagramView } from "@/components/sections/Diagram";
 import type { CaseFigure, CaseSection, CaseVisual } from "@/content/site";
 
 export function CaseStudy({
@@ -154,61 +155,7 @@ function CaseVisualView({ visual }: { visual: CaseVisual }) {
         </div>
       );
     case "diagram":
-      return (
-        <figure className="cv cv-diagram">
-          <VisualLabel text={visual.label} />
-          <div className="cv-diagram-grid" style={{ "--cv-cols": visual.columns.map((column) => (column.wide ? "1.6fr" : "1fr")).join(" ") } as React.CSSProperties}>
-            {visual.columns.map((column) => (
-              <section key={column.title} className="cv-col">
-                <h5>{column.title}</h5>
-                <div className={`cv-boxes${column.wide ? " is-wide" : ""}`}>
-                  {column.boxes.map((box) => (
-                    <div key={box.title} className={`cv-box${box.tone === "dashed" ? " is-dashed" : ""}`}>
-                      {box.tag ? <em>{box.tag}</em> : null}
-                      <strong>{box.title}</strong>
-                      {box.lines?.map((line) => <span key={line}>{line}</span>)}
-                    </div>
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
-          {visual.edges ? (
-            <ul className="cv-edges">
-              {visual.edges.map((edge) => {
-                const [path, ...rest] = edge.split(" · ");
-                return <li key={edge}><b>{path}</b>{rest.join(" · ")}</li>;
-              })}
-            </ul>
-          ) : null}
-          {visual.caption ? <figcaption>{visual.caption}</figcaption> : null}
-        </figure>
-      );
-    case "erd":
-      return (
-        <figure className="cv cv-erd">
-          <VisualLabel text={visual.label} />
-          <div className="cv-erd-grid">
-            {visual.groups.map((group) => (
-              <section key={group.title} className="cv-erd-col">
-                <h5>{group.title}</h5>
-                {group.tables.map((table) => (
-                  <div key={table.name} className="cv-erd-table">
-                    <strong>{table.name}</strong>
-                    <ul>
-                      {table.fields.map(([name, key]) => (
-                        <li key={name}><span>{name}</span>{key ? <em>{key}</em> : null}</li>
-                      ))}
-                    </ul>
-                    {table.unique ? <small>{table.unique}</small> : null}
-                  </div>
-                ))}
-              </section>
-            ))}
-          </div>
-          {visual.caption ? <figcaption>{visual.caption}</figcaption> : null}
-        </figure>
-      );
+      return <DiagramView diagram={visual.diagram} />;
     case "list":
       return (
         <div className="cv">

@@ -1,4 +1,5 @@
 import { asset } from "@/lib/asset";
+import { haweAppDiagram, haweDeployDiagram, haweErd, type Diagram } from "@/content/diagrams";
 
 export type Availability = "available" | "unavailable" | "empty" | "error";
 
@@ -42,21 +43,15 @@ export type CaseFigure = { src: string; alt: string; caption?: string; width: nu
 export type CaseItem = { head?: string; body: string; points?: readonly string[]; figure?: CaseFigure };
 
 // 사례 연구 안에서 이미지 대신 코드로 그리는 시각 요소
-export type DiagramBox = { title: string; lines?: readonly string[]; tag?: string; tone?: "dashed" };
-export type DiagramColumn = { title: string; wide?: boolean; boxes: readonly DiagramBox[] };
 export type BarRow = { label: string; sub?: string; display: string; pct: number; tone?: "dark" | "light" | "muted" };
 export type BarGroup = { title: string; unit?: string; rows: readonly BarRow[]; note?: string };
-export type ErdTable = { name: string; fields: readonly (readonly [string, string?])[]; unique?: string };
-export type ErdGroup = { title: string; tables: readonly ErdTable[] };
-
 export type CaseVisual =
   | { kind: "screens"; items: readonly { src: string; alt: string; label: string }[]; caption?: string }
   | { kind: "flow"; label?: string; steps: readonly { title: string; body: string }[] }
   | { kind: "table"; label?: string; columns: readonly string[]; rows: readonly (readonly string[])[]; codeColumn?: number }
-  | { kind: "erd"; label?: string; groups: readonly ErdGroup[]; caption?: string }
   | { kind: "list"; label?: string; items: readonly { head: string; body: string }[] }
   | { kind: "versions"; label?: string; items: readonly { code: string; title: string }[]; range?: { from: number; to: number; text: string }; caption?: string }
-  | { kind: "diagram"; label?: string; columns: readonly DiagramColumn[]; edges?: readonly string[]; caption?: string }
+  | { kind: "diagram"; diagram: Diagram }
   | { kind: "bars"; groups: readonly BarGroup[]; caption?: string };
 
 export type CaseSection = {
@@ -375,51 +370,9 @@ const haweCase: readonly CaseSection[] = [
   {
     title: "앱 아키텍처",
     intro:
-      "네이티브 앱 2종이 Spring Boot 서버의 REST API를 쓰고, 서버는 기능별 패키지와 계층 구조로 나뉩니다. 오래 걸리는 후처리는 DB 커밋 뒤 비동기로, 정기 작업은 서버 안 스케줄러가 맡습니다.",
+      "네이티브 앱 2종이 Spring Boot 서버의 REST API를 쓰고, 서버는 기능별 패키지와 계층 구조로 나뉩니다. 오래 걸리는 후처리는 DB 커밋 뒤 비동기로, 정기 작업은 서버 안 스케줄러가 맡습니다. 앱과 백엔드 구현은 팀원 담당입니다.",
     visuals: [
-      {
-        kind: "diagram",
-        columns: [
-          {
-            title: "클라이언트",
-            boxes: [
-              { title: "iOS 앱", lines: ["SwiftUI"] },
-              { title: "Android 앱", lines: ["Kotlin · Compose"] },
-              { title: "기기 안 AI", lines: ["그림 인식 · LiteRT, Core ML", "업로드 전 얼굴 가림"] },
-            ],
-          },
-          {
-            title: "보안 · 연결",
-            boxes: [
-              { title: "REST API", lines: ["HTTP · JSON · /api/**"] },
-              { title: "Spring Security", lines: ["JWT 무상태 인증", "액세스 30분 · 갱신 14일"] },
-              { title: "시도 제한", lines: ["초대 코드 10분 10회"] },
-              { title: "공통 오류 응답", lines: ["{ code, message }"] },
-            ],
-          },
-          {
-            title: "애플리케이션 · Spring Boot 4",
-            wide: true,
-            boxes: [
-              { title: "Controller → Service → Mapper", lines: ["요청 · 응답 / 업무 규칙 / SQL(MyBatis)"] },
-              { title: "기능별 패키지 16개", lines: ["인증 · 회원 · 그룹 · 초대", "미션 · 틀 선택 · 제출 · AI 판정", "댓글 · 반응 · 콕 찌르기 · 알림 · 달력"] },
-              { title: "커밋 후 이벤트 (비동기)", lines: ["제출 → 사진 판정 · 별이 반응", "댓글 · 콕 찌르기 → 알림"] },
-              { title: "자동 작업 (스케줄러)", lines: ["매분 미션 발행 · 마감", "매월 1일 그룹 인사이트"] },
-              { title: "실패하면 대체", lines: ["AI 미션 실패 → 고정 문장", "사진 판정 2회 실패 → 기록 후 건너뜀"] },
-            ],
-          },
-          {
-            title: "데이터 · 외부",
-            boxes: [
-              { title: "MySQL (RDS)", lines: ["Flyway v10 · 테이블 21개"] },
-              { title: "Amazon S3", lines: ["사진 · 그림 원본"] },
-              { title: "비전 AI", lines: ["Lambda · CLIP(ONNX)"] },
-              { title: "LLM", lines: ["Bedrock · Claude Haiku"] },
-            ],
-          },
-        ],
-        caption: "애플리케이션 구성 · main 브랜치 코드 기준 (앱과 백엔드 구현은 팀원 담당)",
-      },
+      { kind: "diagram", diagram: haweAppDiagram },
     ],
     items: [
       { head: "계층 구조", body: "패키지마다 controller → service → dao(MyBatis) → domain/dto. 오류는 공통 처리기가 { code, message }로 응답합니다." },
@@ -432,53 +385,7 @@ const haweCase: readonly CaseSection[] = [
     intro:
       "회원이 그룹에 들고, 그룹마다 미션이 열리고, 미션에 제출하고, 제출에 반응하는 흐름이 그대로 테이블 관계가 됩니다. MySQL 8 · Flyway v10 기준 21개 테이블이며, 스키마는 백엔드 팀원이 설계했고 운영 DB 구축 · 연결 · 반영은 제가 맡았습니다.",
     visuals: [
-      {
-        kind: "erd",
-        groups: [
-          {
-            title: "회원 · 배지",
-            tables: [
-              { name: "characters", fields: [["id", "PK"], ["name"], ["svg_key", "UK"]] },
-              { name: "users", fields: [["id", "PK"], ["email", "UK"], ["nickname"], ["character_id", "FK"], ["is_ai", "별이"], ["featured_badge_code"]] },
-              { name: "user_badges", fields: [["id", "PK"], ["user_id", "FK"], ["badge_code"], ["status"], ["token_id · tx_hash"]], unique: "UK (user, badge_code)" },
-              { name: "badge_mint_jobs", fields: [["user_badge_id", "FK · UK"], ["status · attempts"], ["next_attempt_at"], ["last_error"]] },
-              { name: "user_chain_accounts", fields: [["user_id", "PK · FK"], ["address", "UK"]] },
-              { name: "chain_burn_jobs", fields: [["address"], ["status · attempts"], ["next_attempt_at"]] },
-            ],
-          },
-          {
-            title: "그룹 · 알림",
-            tables: [
-              { name: "groups", fields: [["id", "PK"], ["owner_id", "→users"], ["invite_code", "UK"], ["relation_type"], ["daily_mission_count"], ["start_date"]] },
-              { name: "group_members", fields: [["group_id", "FK"], ["user_id", "FK"], ["role"], ["*_override", "그룹별"]], unique: "UK (group, user)" },
-              { name: "group_mission_slots", fields: [["group_id", "FK"], ["slot_no"], ["publish_time"], ["deadline_time"]], unique: "UK (group, slot_no)" },
-              { name: "group_insights", fields: [["group_id", "FK"], ["month"], ["payload", "JSON"]], unique: "UK (group, month)" },
-              { name: "notifications", fields: [["from_user_id", "→users"], ["to_user_id", "→users"], ["type"], ["payload", "JSON"], ["is_read"]] },
-            ],
-          },
-          {
-            title: "미션",
-            tables: [
-              { name: "missions", fields: [["id", "PK"], ["group_id", "FK"], ["mission_date"], ["slot_no"], ["template · params"], ["published_at"], ["deadline_at"], ["generation_source", "AI / 대체"], ["experiment_arm"]], unique: "UK (group, date, slot)" },
-              { name: "template_bandit_applied", fields: [["mission_id", "PK · FK"], ["applied_at"]] },
-              { name: "pokes", fields: [["from_user_id", "→users"], ["to_user_id", "→users"], ["group_id", "→groups"], ["mission_id", "FK"], ["type"]], unique: "UK (from, to, mission, type)" },
-              { name: "template_bandit_stats", fields: [["scope · group_id"], ["template"], ["alpha · beta"]], unique: "UK (scope, group, template)" },
-            ],
-          },
-          {
-            title: "제출 · 소통",
-            tables: [
-              { name: "submissions", fields: [["id", "PK"], ["mission_id", "FK"], ["user_id", "→users"], ["media_url"], ["answer_text"], ["choice_value"], ["is_late"]], unique: "UK (mission, user) = 1인 1회" },
-              { name: "submission_ai_reviews", fields: [["submission_id", "FK"], ["kind · status"], ["fit_score"], ["comment"], ["model_version"]], unique: "UK (submission, kind)" },
-              { name: "submission_guesses", fields: [["submission_id", "FK"], ["user_id", "→users"], ["guess_text"], ["is_correct"]] },
-              { name: "reactions", fields: [["submission_id", "FK"], ["user_id", "→users"], ["sticker_type"]], unique: "UK (submission, user, sticker)" },
-              { name: "comments", fields: [["id", "PK"], ["submission_id", "FK"], ["user_id", "→users"], ["content · image_url"], ["ai_detail", "JSON"]] },
-              { name: "comment_mentions", fields: [["comment_id", "FK"], ["mentioned_user_id", "→users"]] },
-            ],
-          },
-        ],
-        caption: "ERD · PK 기본 키 · FK 외래 키 · UK 유일 제약 · →users는 users를 가리키는 FK · 배지 4개 테이블은 선택 기능(체인 발행)용 · 스키마 설계: 백엔드 팀원",
-      },
+      { kind: "diagram", diagram: haweErd },
       {
         kind: "table",
         label: "규칙을 지키는 제약",
@@ -534,43 +441,7 @@ const haweCase: readonly CaseSection[] = [
     title: "배포 아키텍처",
     intro: "메모리 2GB 서버 한 대라는 제약 안에서, 데이터는 관리형 서비스(RDS, S3)에 맡기고, 서버는 Docker로 실행하고, 가끔만 쓰이는 무거운 판정은 Lambda로 떼어 냈습니다.",
     visuals: [
-      {
-        kind: "diagram",
-        columns: [
-          {
-            title: "클라이언트",
-            boxes: [
-              { title: "Android 앱", lines: ["Kotlin · Compose"] },
-              { title: "iOS 앱", lines: ["SwiftUI"] },
-            ],
-          },
-          {
-            title: "AWS · 서울 리전",
-            wide: true,
-            boxes: [
-              { title: "EC2 t3.small", tag: "VPC", lines: ["탄력적 IP · 메모리 2GB · IAM 역할", "Docker Compose · api 컨테이너(800MB)", "이미지는 GHCR에서 받기만 (빌드 안 함)"] },
-              { title: "RDS MySQL 8.4", tag: "VPC", lines: ["외부 접근 차단 (Public = No)", "3306은 같은 보안 그룹만"] },
-              { title: "Lambda · hawe-vision", tag: "VPC 밖", lines: ["컨테이너 이미지 · CLIP(ONNX)", "3,008MB · 제한 60초 · 이미지는 ECR"] },
-              { title: "S3 · 비공개 버킷", tag: "VPC 밖", lines: ["사진 · 그림 원본", "presigned URL(1시간) · IAM 역할로 접근"] },
-            ],
-          },
-          {
-            title: "외부 서비스",
-            boxes: [
-              { title: "LLM 게이트웨이", lines: ["LiteLLM → Bedrock", "Claude Haiku · 실패 시 고정 문장"] },
-              { title: "배포 경로", tone: "dashed", lines: ["GitHub Actions → GHCR → EC2", "PC → ECR → Lambda"] },
-            ],
-          },
-        ],
-        edges: [
-          "앱 → EC2 · HTTP 8080, REST · JWT (유일한 공개 입구)",
-          "EC2 → RDS · JDBC 3306, 같은 보안 그룹만 허용",
-          "EC2 → Lambda · SDK Invoke, 커밋 후 비동기",
-          "Lambda → S3 · 사진 읽기 (S3 키만 전달)",
-          "앱 ← S3 · presigned URL로 직접 받기 (EC2를 거치지 않음)",
-        ],
-        caption: "운영 구성 · 2026.12.23 기준",
-      },
+      { kind: "diagram", diagram: haweDeployDiagram },
       {
         kind: "flow",
         label: "사진 미션 한 번이 지나가는 길",

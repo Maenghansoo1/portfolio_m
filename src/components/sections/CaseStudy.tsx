@@ -1,79 +1,94 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useRef, useState } from "react";
 import { DiagramView } from "@/components/sections/Diagram";
-import type { CaseFigure, CaseSection, CaseVisual } from "@/content/site";
+import type { CaseFigure, CaseSection, CaseTab, CaseVisual } from "@/content/site";
 
-export function CaseStudy({
-  sections,
-  open,
-  onOpenChange,
-}: {
-  sections: readonly CaseSection[];
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
+export function CaseStudy({ tabs }: { tabs: readonly CaseTab[] }) {
   const [active, setActive] = useState(0);
-  const panelId = useId();
-  const section = sections[active];
+  const [part, setPart] = useState(0);
+  const topRef = useRef<HTMLDivElement>(null);
+  const tab = tabs[active];
+  const shown = tab.split ? [tab.sections[part]] : tab.sections;
+
+  // 긴 내용을 읽다가 탭을 바꾸면 새 내용의 처음부터 보이게 한다.
+  function show(nextTab: number, nextPart: number) {
+    setActive(nextTab);
+    setPart(nextPart);
+    const top = topRef.current;
+    if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ behavior: "instant", block: "start" });
+  }
 
   return (
-    <div className={`case-study${open ? " is-open" : ""}`}>
-      <button
-        type="button"
-        className="case-trigger"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => onOpenChange(!open)}
-        data-cursor="interactive"
-      >
-        <span>{open ? "접기" : "자세히 보기"}</span>
-        <svg viewBox="0 0 12 8" aria-hidden="true"><path d="m1.5 1.5 4.5 4 4.5-4" /></svg>
-      </button>
-      <div id={panelId} className="case-panel" role="region" aria-hidden={!open}>
-        <div className="case-panel-inner">
-          <div className="case-tabs" role="tablist" aria-label="프로젝트 상세 항목">
-            {sections.map((item, index) => (
-              <button
-                key={item.title}
-                type="button"
-                role="tab"
-                aria-selected={index === active}
-                tabIndex={open ? 0 : -1}
-                className={index === active ? "is-active" : undefined}
-                onClick={() => setActive(index)}
-              >
-                {item.title}
-              </button>
-            ))}
-          </div>
-          <div className="case-body" role="tabpanel" key={section.title}>
-            {section.lead ? <CaseVisualView visual={section.lead} /> : null}
-            {section.intro ? <p className="case-intro">{section.intro}</p> : null}
-            {section.figure ? <CaseFigureView figure={section.figure} /> : null}
-            {section.visuals?.map((visual, index) => <CaseVisualView key={`${visual.kind}-${index}`} visual={visual} />)}
-            {section.items ? <VisualLabel text={section.itemsLabel} /> : null}
-            {section.items ? (
-              <ul className="case-items">
-                {section.items.map((item, itemIndex) => (
-                  <li key={`${item.head ?? ""}-${itemIndex}`}>
-                    {item.head ? <strong>{item.head}</strong> : null}
-                    {item.body ? <span>{item.body}</span> : null}
-                    {item.points ? (
-                      <ul className="case-points">
-                        {item.points.map((point) => <li key={point}>{point}</li>)}
-                      </ul>
-                    ) : null}
-                    {item.figure ? <CaseFigureView figure={item.figure} /> : null}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {section.note ? <p className="case-note">{section.note}</p> : null}
-          </div>
+    <div className="case-study" ref={topRef}>
+      <div className="case-tabs" role="tablist" aria-label="프로젝트 상세 항목">
+        {tabs.map((item, index) => (
+          <button
+            key={item.title}
+            type="button"
+            role="tab"
+            aria-selected={index === active}
+            className={index === active ? "is-active" : undefined}
+            onClick={() => show(index, 0)}
+          >
+            {item.title}
+          </button>
+        ))}
+      </div>
+      {tab.split ? (
+        <div className="case-subtabs" role="tablist" aria-label={`${tab.title} 세부 항목`}>
+          {tab.sections.map((item, index) => (
+            <button
+              key={item.title}
+              type="button"
+              role="tab"
+              aria-selected={index === part}
+              className={index === part ? "is-active" : undefined}
+              onClick={() => show(active, index)}
+            >
+              {item.title}
+            </button>
+          ))}
         </div>
+      ) : null}
+      <div className="case-body" role="tabpanel" key={`${tab.title}-${tab.split ? part : 0}`}>
+        {shown.map((section) => (
+          <section key={section.title} className="case-section">
+            {shown.length > 1 ? <h2>{section.title}</h2> : null}
+            <CaseSectionView section={section} />
+          </section>
+        ))}
       </div>
     </div>
+  );
+}
+
+function CaseSectionView({ section }: { section: CaseSection }) {
+  return (
+    <>
+      {section.lead ? <CaseVisualView visual={section.lead} /> : null}
+      {section.intro ? <p className="case-intro">{section.intro}</p> : null}
+      {section.figure ? <CaseFigureView figure={section.figure} /> : null}
+      {section.visuals?.map((visual, index) => <CaseVisualView key={`${visual.kind}-${index}`} visual={visual} />)}
+      {section.items ? <VisualLabel text={section.itemsLabel} /> : null}
+      {section.items ? (
+        <ul className="case-items">
+          {section.items.map((item, itemIndex) => (
+            <li key={`${item.head ?? ""}-${itemIndex}`}>
+              {item.head ? <strong>{item.head}</strong> : null}
+              {item.body ? <span>{item.body}</span> : null}
+              {item.points ? (
+                <ul className="case-points">
+                  {item.points.map((point) => <li key={point}>{point}</li>)}
+                </ul>
+              ) : null}
+              {item.figure ? <CaseFigureView figure={item.figure} /> : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {section.note ? <p className="case-note">{section.note}</p> : null}
+    </>
   );
 }
 
@@ -190,7 +205,7 @@ function CaseVisualView({ visual }: { visual: CaseVisual }) {
           <div className="cv-bar-groups">
             {visual.groups.map((group) => (
               <section key={group.title} className="cv-bar-group">
-                <h5>{group.title}</h5>
+                <h3>{group.title}</h3>
                 {group.unit ? <p className="cv-unit">{group.unit}</p> : null}
                 <ul>
                   {group.rows.map((row, index) => (

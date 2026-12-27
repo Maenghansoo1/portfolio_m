@@ -55,7 +55,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="ko" className={`${manrope.variable} ${geistMono.variable} ${instrumentSerif.variable}`}>
+    <html lang="ko" data-scroll-behavior="smooth" className={`${manrope.variable} ${geistMono.variable} ${instrumentSerif.variable}`}>
       <body>{children}</body>
     </html>
   );

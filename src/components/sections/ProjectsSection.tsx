@@ -20,7 +20,7 @@ export function ProjectsSection() {
           <div className="project-grid">
             {projects.map((project, index) => (
               <Reveal key={project.id} delay={index * 0.12}>
-                <ProjectCard sections={project.caseStudy}>
+                <ProjectCard href={project.caseStudy ? `/projects/${project.id}/` : undefined}>
                   {project.image && (
                     <div
                       className={`project-visual-wrapper${project.screens || project.webScreen ? " is-bare" : ""}`}

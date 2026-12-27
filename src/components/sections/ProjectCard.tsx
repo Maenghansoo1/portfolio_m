@@ -1,25 +1,31 @@
 "use client";
 
-import { useState, type MouseEvent, type ReactNode } from "react";
-import { CaseStudy } from "@/components/sections/CaseStudy";
-import type { CaseSection } from "@/content/site";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type { MouseEvent, ReactNode } from "react";
 
-export function ProjectCard({ sections, children }: { sections?: readonly CaseSection[]; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+export function ProjectCard({ href, children }: { href?: string; children: ReactNode }) {
+  const router = useRouter();
 
-  // 카드의 아무 곳이나 눌러도 열리고 닫힌다. 링크, 버튼, 펼쳐진 상세 내용은 제외.
+  // 카드의 아무 곳이나 눌러도 상세 페이지로 넘어간다. 링크와 버튼은 제외.
   function onCardClick(event: MouseEvent<HTMLElement>) {
-    if (!sections) return;
-    const target = event.target as HTMLElement;
-    if (target.closest("a, button, .case-panel")) return;
+    if (!href) return;
+    if ((event.target as HTMLElement).closest("a, button")) return;
     if (window.getSelection()?.toString()) return;
-    setOpen((value) => !value);
+    router.push(href);
   }
 
   return (
-    <article className={`project-card${sections ? " is-clickable" : ""}`} onClick={onCardClick}>
+    <article className={`project-card${href ? " is-clickable" : ""}`} onClick={onCardClick}>
       {children}
-      {sections ? <CaseStudy sections={sections} open={open} onOpenChange={setOpen} /> : null}
+      {href ? (
+        <div className="case-study">
+          <Link href={href} className="case-trigger" data-cursor="interactive">
+            <span>자세히 보기</span>
+            <span className="case-trigger-arrow" aria-hidden="true">→</span>
+          </Link>
+        </div>
+      ) : null}
     </article>
   );
 }

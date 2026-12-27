@@ -66,6 +66,9 @@ export type CaseSection = {
   figure?: CaseFigure;
 };
 
+// 탭 하나에 여러 항목을 묶는다. split이면 한 번에 펼치지 않고 작은 버튼으로 골라 본다.
+export type CaseTab = { title: string; sections: readonly CaseSection[]; split?: boolean };
+
 export type Project = {
   id: string;
   title: string;
@@ -75,7 +78,7 @@ export type Project = {
   status: "In progress" | "Completed";
   period: string;
   team: string;
-  caseStudy?: readonly CaseSection[];
+  caseStudy?: readonly CaseTab[];
   image?: string;
   // 앱 화면 2장: 기울어진 폰 목업으로 보여 준다. 있으면 image보다 우선한다.
   screens?: readonly [string, string];
@@ -322,7 +325,7 @@ export const timelineGroups: readonly { id: string; title: string; items: readon
   { id: "y2024", title: "2024 교육 / 활동", items: [byId("student-council")] },
 ];
 
-const haweCase: readonly CaseSection[] = [
+const haweSections: readonly CaseSection[] = [
   {
     title: "앱 설명",
     lead: {
@@ -645,7 +648,7 @@ const haweCase: readonly CaseSection[] = [
   },
 ];
 
-const tourCase: readonly CaseSection[] = [
+const tourSections: readonly CaseSection[] = [
   {
     title: "개요",
     intro:
@@ -685,7 +688,7 @@ const tourCase: readonly CaseSection[] = [
     ],
   },
   {
-    title: "아키텍처",
+    title: "시스템 구성",
     intro: "화면이 /api/...를 부르면 서버가 Controller → Service → Repository, 외부 API 순서로 처리하고 JSON으로 돌려줍니다.",
     figure: {
       src: asset("/images/tour-architecture.webp"),
@@ -770,6 +773,31 @@ const tourCase: readonly CaseSection[] = [
       { head: "개선 계획", body: "", points: ["지금까지의 변경 커밋", "중복 코드 정리", "소셜 로그인(카카오, 구글)", "방문 기록 개별 삭제"] },
     ],
   },
+];
+
+function pick(sections: readonly CaseSection[], ...titles: string[]): CaseSection[] {
+  return titles.map((title) => {
+    const section = sections.find((item) => item.title === title);
+    if (!section) throw new Error(`사례 연구 항목을 찾을 수 없습니다: ${title}`);
+    return section;
+  });
+}
+
+// 두 프로젝트 모두 같은 순서의 탭 5개로 보여 준다.
+const haweCase: readonly CaseTab[] = [
+  { title: "소개", sections: pick(haweSections, "앱 설명", "앱 개요", "기획 배경") },
+  { title: "역할과 성과", sections: pick(haweSections, "내 역할", "성능", "결과와 회고") },
+  { title: "아키텍처", sections: pick(haweSections, "배포 아키텍처", "앱 아키텍처", "데이터베이스"), split: true },
+  { title: "핵심 결정", sections: pick(haweSections, "핵심 결정과 트레이드오프") },
+  { title: "트러블슈팅", sections: pick(haweSections, "트러블슈팅") },
+];
+
+const tourCase: readonly CaseTab[] = [
+  { title: "소개", sections: pick(tourSections, "개요") },
+  { title: "역할과 성과", sections: pick(tourSections, "내 역할", "결과와 회고") },
+  { title: "아키텍처", sections: pick(tourSections, "시스템 구성", "데이터 구조"), split: true },
+  { title: "핵심 결정", sections: pick(tourSections, "핵심 결정과 트레이드오프") },
+  { title: "트러블슈팅", sections: pick(tourSections, "트러블슈팅") },
 ];
 
 export const projects: readonly Project[] = [

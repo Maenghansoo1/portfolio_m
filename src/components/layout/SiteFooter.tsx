@@ -1,11 +1,11 @@
 import { profile } from "@/content/site";
-import { VietnamClock, VietnamYear } from "@/components/layout/VietnamClock";
+import { KoreaClock, KoreaYear } from "@/components/layout/KoreaClock";
 
 export function SiteFooter() {
   return (
     <footer className="site-footer">
-      <span>© <VietnamYear /> {profile.handle}</span>
-      <VietnamClock />
+      <span>© <KoreaYear /> {profile.handle}</span>
+      <KoreaClock />
     </footer>
   );
 }

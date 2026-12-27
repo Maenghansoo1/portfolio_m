@@ -654,7 +654,7 @@ const tourCase: readonly CaseSection[] = [
     figure: {
       src: asset("/images/tour-architecture.webp"),
       alt: "Local Connect 시스템 아키텍처: 브라우저, Spring Boot 서버, MariaDB, 외부 API의 연결 구조",
-      caption: "Spring Boot 3.5 / Java 17 / MyBatis / MariaDB / Spring Security",
+      caption: "Spring Boot 3.5 / Java 21 / MyBatis / MariaDB / Spring Security",
       width: 2016,
       height: 1325,
     },

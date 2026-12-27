@@ -1,31 +1,31 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatVietnamDateTime } from "@/lib/time";
+import { formatKoreaDateTime } from "@/lib/time";
 
-export function VietnamClock() {
-  const [now, setNow] = useState<ReturnType<typeof formatVietnamDateTime> | null>(null);
+export function KoreaClock() {
+  const [now, setNow] = useState<ReturnType<typeof formatKoreaDateTime> | null>(null);
 
   useEffect(() => {
-    const update = () => setNow(formatVietnamDateTime(new Date()));
+    const update = () => setNow(formatKoreaDateTime(new Date()));
     update();
     const interval = window.setInterval(update, 1000);
     return () => window.clearInterval(interval);
   }, []);
 
   return (
-    <div className="clock" aria-label="Current date and time in Vietnam">
+    <div className="clock" aria-label="한국 현재 날짜와 시간">
       <span>{now?.day ?? "-- --- ----"}</span>
-      <time dateTime={now ? `${now.day} ${now.time} UTC+07:00` : undefined}>{now?.time ?? "--:--:--"} ICT (UTC+7)</time>
+      <time dateTime={now ? `${now.day} ${now.time} UTC+09:00` : undefined}>{now?.time ?? "--:--:--"} KST (UTC+9)</time>
     </div>
   );
 }
 
-export function VietnamYear() {
+export function KoreaYear() {
   const [year, setYear] = useState<string | null>(null);
 
   useEffect(() => {
-    const update = () => setYear(formatVietnamDateTime(new Date()).year);
+    const update = () => setYear(formatKoreaDateTime(new Date()).year);
     update();
     const interval = window.setInterval(update, 60_000);
     return () => window.clearInterval(interval);

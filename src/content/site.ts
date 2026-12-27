@@ -243,6 +243,18 @@ export const educations: readonly Credential[] = [
 // 활동: 동아리, 대외/교내 활동, 학술 활동
 export const activities: readonly Credential[] = [
   {
+    id: "class-rep",
+    kind: "activity",
+    title: "신구대학교 컴퓨터소프트웨어학과 과대표",
+    period: "2025.03 ~ 2026.12",
+  },
+  {
+    id: "student-council",
+    kind: "activity",
+    title: "신구대학교 학생회",
+    period: "2024.03 ~ 2025.03",
+  },
+  {
     id: "club",
     kind: "activity",
     title: "신구대학교 컴퓨터소프트웨어학과 전공동아리",
@@ -298,7 +310,8 @@ const byId = (id: string) => [...educations, ...activities].find((item) => item.
 
 export const timelineGroups: readonly { id: string; title: string; items: readonly Credential[] }[] = [
   { id: "y2026", title: "2026 교육 / 활동", items: [byId("paper"), byId("nxt-aif"), byId("aws-genai"), byId("club")] },
-  { id: "y2025", title: "2025 교육 / 활동", items: [byId("global-challenge"), byId("expo-youth")] },
+  { id: "y2025", title: "2025 교육 / 활동", items: [byId("global-challenge"), byId("class-rep"), byId("expo-youth")] },
+  { id: "y2024", title: "2024 교육 / 활동", items: [byId("student-council")] },
 ];
 
 const haweCase: readonly CaseSection[] = [

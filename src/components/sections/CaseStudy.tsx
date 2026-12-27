@@ -51,6 +51,7 @@ export function CaseStudy({
             {section.intro ? <p className="case-intro">{section.intro}</p> : null}
             {section.figure ? <CaseFigureView figure={section.figure} /> : null}
             {section.visuals?.map((visual, index) => <CaseVisualView key={`${visual.kind}-${index}`} visual={visual} />)}
+            {section.items ? <VisualLabel text={section.itemsLabel} /> : null}
             {section.items ? (
               <ul className="case-items">
                 {section.items.map((item, itemIndex) => (
@@ -118,7 +119,7 @@ function CaseVisualView({ visual }: { visual: CaseVisual }) {
           <VisualLabel text={visual.label} />
           <ol className="cv-flow">
             {visual.steps.map((step, index) => (
-              <li key={step.title} className={step.accent ? "is-accent" : undefined}>
+              <li key={step.title}>
                 <strong><span>{index + 1}</span>{step.title}</strong>
                 <small>{step.body}</small>
               </li>
@@ -138,7 +139,13 @@ function CaseVisualView({ visual }: { visual: CaseVisual }) {
               <tbody>
                 {visual.rows.map((row) => (
                   <tr key={row.join("|")}>
-                    {row.map((cell, index) => (index === 0 ? <th key={index} scope="row">{cell}</th> : <td key={index}>{cell}</td>))}
+                    {row.map((cell, index) =>
+                      index === 0 ? (
+                        <th key={index} scope="row">{cell}</th>
+                      ) : (
+                        <td key={index} className={index === visual.codeColumn ? "is-code" : undefined}>{cell}</td>
+                      ),
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -156,7 +163,7 @@ function CaseVisualView({ visual }: { visual: CaseVisual }) {
                 <h5>{column.title}</h5>
                 <div className={`cv-boxes${column.wide ? " is-wide" : ""}`}>
                   {column.boxes.map((box) => (
-                    <div key={box.title} className={`cv-box${box.tone ? ` is-${box.tone}` : ""}`}>
+                    <div key={box.title} className={`cv-box${box.tone === "dashed" ? " is-dashed" : ""}`}>
                       {box.tag ? <em>{box.tag}</em> : null}
                       <strong>{box.title}</strong>
                       {box.lines?.map((line) => <span key={line}>{line}</span>)}
@@ -174,6 +181,59 @@ function CaseVisualView({ visual }: { visual: CaseVisual }) {
               })}
             </ul>
           ) : null}
+          {visual.caption ? <figcaption>{visual.caption}</figcaption> : null}
+        </figure>
+      );
+    case "erd":
+      return (
+        <figure className="cv cv-erd">
+          <VisualLabel text={visual.label} />
+          <div className="cv-erd-grid">
+            {visual.groups.map((group) => (
+              <section key={group.title} className="cv-erd-col">
+                <h5>{group.title}</h5>
+                {group.tables.map((table) => (
+                  <div key={table.name} className="cv-erd-table">
+                    <strong>{table.name}</strong>
+                    <ul>
+                      {table.fields.map(([name, key]) => (
+                        <li key={name}><span>{name}</span>{key ? <em>{key}</em> : null}</li>
+                      ))}
+                    </ul>
+                    {table.unique ? <small>{table.unique}</small> : null}
+                  </div>
+                ))}
+              </section>
+            ))}
+          </div>
+          {visual.caption ? <figcaption>{visual.caption}</figcaption> : null}
+        </figure>
+      );
+    case "list":
+      return (
+        <div className="cv">
+          <VisualLabel text={visual.label} />
+          <ul className="cv-list">
+            {visual.items.map((item) => (
+              <li key={item.head}><strong>{item.head}</strong><span>{item.body}</span></li>
+            ))}
+          </ul>
+        </div>
+      );
+    case "versions":
+      return (
+        <figure className="cv cv-versions">
+          <VisualLabel text={visual.label} />
+          <div className="cv-versions-scroll">
+            <ol style={{ "--cv-count": visual.items.length } as React.CSSProperties}>
+              {visual.range ? (
+                <li className="cv-range" style={{ gridColumn: `${visual.range.from} / ${visual.range.to + 1}` }}>{visual.range.text}</li>
+              ) : null}
+              {visual.items.map((item, index) => (
+                <li key={item.code} style={{ gridColumn: index + 1, gridRow: 2 }}><b>{item.code}</b><span>{item.title}</span></li>
+              ))}
+            </ol>
+          </div>
           {visual.caption ? <figcaption>{visual.caption}</figcaption> : null}
         </figure>
       );

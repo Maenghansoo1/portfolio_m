@@ -42,15 +42,20 @@ export type CaseFigure = { src: string; alt: string; caption?: string; width: nu
 export type CaseItem = { head?: string; body: string; points?: readonly string[]; figure?: CaseFigure };
 
 // 사례 연구 안에서 이미지 대신 코드로 그리는 시각 요소
-export type DiagramBox = { title: string; lines?: readonly string[]; tag?: string; tone?: "dark" | "accent" | "dashed" };
+export type DiagramBox = { title: string; lines?: readonly string[]; tag?: string; tone?: "dashed" };
 export type DiagramColumn = { title: string; wide?: boolean; boxes: readonly DiagramBox[] };
 export type BarRow = { label: string; sub?: string; display: string; pct: number; tone?: "dark" | "light" | "muted" };
 export type BarGroup = { title: string; unit?: string; rows: readonly BarRow[]; note?: string };
+export type ErdTable = { name: string; fields: readonly (readonly [string, string?])[]; unique?: string };
+export type ErdGroup = { title: string; tables: readonly ErdTable[] };
 
 export type CaseVisual =
   | { kind: "screens"; items: readonly { src: string; alt: string; label: string }[]; caption?: string }
-  | { kind: "flow"; label?: string; steps: readonly { title: string; body: string; accent?: boolean }[] }
-  | { kind: "table"; label?: string; columns: readonly string[]; rows: readonly (readonly string[])[] }
+  | { kind: "flow"; label?: string; steps: readonly { title: string; body: string }[] }
+  | { kind: "table"; label?: string; columns: readonly string[]; rows: readonly (readonly string[])[]; codeColumn?: number }
+  | { kind: "erd"; label?: string; groups: readonly ErdGroup[]; caption?: string }
+  | { kind: "list"; label?: string; items: readonly { head: string; body: string }[] }
+  | { kind: "versions"; label?: string; items: readonly { code: string; title: string }[]; range?: { from: number; to: number; text: string }; caption?: string }
   | { kind: "diagram"; label?: string; columns: readonly DiagramColumn[]; edges?: readonly string[]; caption?: string }
   | { kind: "bars"; groups: readonly BarGroup[]; caption?: string };
 
@@ -60,6 +65,7 @@ export type CaseSection = {
   lead?: CaseVisual;
   intro?: string;
   visuals?: readonly CaseVisual[];
+  itemsLabel?: string;
   items?: readonly CaseItem[];
   note?: string;
   figure?: CaseFigure;
@@ -323,7 +329,7 @@ const haweCase: readonly CaseSection[] = [
         steps: [
           { title: "가입 · 그룹", body: "그룹을 만들거나 6자리 초대 코드로 참여" },
           { title: "미션 도착", body: "정해진 시각에 AI가 만든 미션이 열림" },
-          { title: "답하기", body: "사진, 글, 그림으로 1인 1회 제출", accent: true },
+          { title: "답하기", body: "사진, 글, 그림으로 1인 1회 제출" },
           { title: "잠금 해제", body: "그룹원의 답과 집계 결과가 열림" },
           { title: "소통 · 기록", body: "반응, 댓글, 콕 찌르기, 달력 도장" },
         ],
@@ -396,7 +402,7 @@ const haweCase: readonly CaseSection[] = [
             wide: true,
             boxes: [
               { title: "Controller → Service → Mapper", lines: ["요청 · 응답 / 업무 규칙 / SQL(MyBatis)"] },
-              { title: "기능별 패키지 16개", tone: "dark", lines: ["인증 · 회원 · 그룹 · 초대", "미션 · 틀 선택 · 제출 · AI 판정", "댓글 · 반응 · 콕 찌르기 · 알림 · 달력"] },
+              { title: "기능별 패키지 16개", lines: ["인증 · 회원 · 그룹 · 초대", "미션 · 틀 선택 · 제출 · AI 판정", "댓글 · 반응 · 콕 찌르기 · 알림 · 달력"] },
               { title: "커밋 후 이벤트 (비동기)", lines: ["제출 → 사진 판정 · 별이 반응", "댓글 · 콕 찌르기 → 알림"] },
               { title: "자동 작업 (스케줄러)", lines: ["매분 미션 발행 · 마감", "매월 1일 그룹 인사이트"] },
               { title: "실패하면 대체", lines: ["AI 미션 실패 → 고정 문장", "사진 판정 2회 실패 → 기록 후 건너뜀"] },
@@ -422,6 +428,109 @@ const haweCase: readonly CaseSection[] = [
     ],
   },
   {
+    title: "데이터베이스",
+    intro:
+      "회원이 그룹에 들고, 그룹마다 미션이 열리고, 미션에 제출하고, 제출에 반응하는 흐름이 그대로 테이블 관계가 됩니다. MySQL 8 · Flyway v10 기준 21개 테이블이며, 스키마는 백엔드 팀원이 설계했고 운영 DB 구축 · 연결 · 반영은 제가 맡았습니다.",
+    visuals: [
+      {
+        kind: "erd",
+        groups: [
+          {
+            title: "회원 · 배지",
+            tables: [
+              { name: "characters", fields: [["id", "PK"], ["name"], ["svg_key", "UK"]] },
+              { name: "users", fields: [["id", "PK"], ["email", "UK"], ["nickname"], ["character_id", "FK"], ["is_ai", "별이"], ["featured_badge_code"]] },
+              { name: "user_badges", fields: [["id", "PK"], ["user_id", "FK"], ["badge_code"], ["status"], ["token_id · tx_hash"]], unique: "UK (user, badge_code)" },
+              { name: "badge_mint_jobs", fields: [["user_badge_id", "FK · UK"], ["status · attempts"], ["next_attempt_at"], ["last_error"]] },
+              { name: "user_chain_accounts", fields: [["user_id", "PK · FK"], ["address", "UK"]] },
+              { name: "chain_burn_jobs", fields: [["address"], ["status · attempts"], ["next_attempt_at"]] },
+            ],
+          },
+          {
+            title: "그룹 · 알림",
+            tables: [
+              { name: "groups", fields: [["id", "PK"], ["owner_id", "→users"], ["invite_code", "UK"], ["relation_type"], ["daily_mission_count"], ["start_date"]] },
+              { name: "group_members", fields: [["group_id", "FK"], ["user_id", "FK"], ["role"], ["*_override", "그룹별"]], unique: "UK (group, user)" },
+              { name: "group_mission_slots", fields: [["group_id", "FK"], ["slot_no"], ["publish_time"], ["deadline_time"]], unique: "UK (group, slot_no)" },
+              { name: "group_insights", fields: [["group_id", "FK"], ["month"], ["payload", "JSON"]], unique: "UK (group, month)" },
+              { name: "notifications", fields: [["from_user_id", "→users"], ["to_user_id", "→users"], ["type"], ["payload", "JSON"], ["is_read"]] },
+            ],
+          },
+          {
+            title: "미션",
+            tables: [
+              { name: "missions", fields: [["id", "PK"], ["group_id", "FK"], ["mission_date"], ["slot_no"], ["template · params"], ["published_at"], ["deadline_at"], ["generation_source", "AI / 대체"], ["experiment_arm"]], unique: "UK (group, date, slot)" },
+              { name: "template_bandit_applied", fields: [["mission_id", "PK · FK"], ["applied_at"]] },
+              { name: "pokes", fields: [["from_user_id", "→users"], ["to_user_id", "→users"], ["group_id", "→groups"], ["mission_id", "FK"], ["type"]], unique: "UK (from, to, mission, type)" },
+              { name: "template_bandit_stats", fields: [["scope · group_id"], ["template"], ["alpha · beta"]], unique: "UK (scope, group, template)" },
+            ],
+          },
+          {
+            title: "제출 · 소통",
+            tables: [
+              { name: "submissions", fields: [["id", "PK"], ["mission_id", "FK"], ["user_id", "→users"], ["media_url"], ["answer_text"], ["choice_value"], ["is_late"]], unique: "UK (mission, user) = 1인 1회" },
+              { name: "submission_ai_reviews", fields: [["submission_id", "FK"], ["kind · status"], ["fit_score"], ["comment"], ["model_version"]], unique: "UK (submission, kind)" },
+              { name: "submission_guesses", fields: [["submission_id", "FK"], ["user_id", "→users"], ["guess_text"], ["is_correct"]] },
+              { name: "reactions", fields: [["submission_id", "FK"], ["user_id", "→users"], ["sticker_type"]], unique: "UK (submission, user, sticker)" },
+              { name: "comments", fields: [["id", "PK"], ["submission_id", "FK"], ["user_id", "→users"], ["content · image_url"], ["ai_detail", "JSON"]] },
+              { name: "comment_mentions", fields: [["comment_id", "FK"], ["mentioned_user_id", "→users"]] },
+            ],
+          },
+        ],
+        caption: "ERD · PK 기본 키 · FK 외래 키 · UK 유일 제약 · →users는 users를 가리키는 FK · 배지 4개 테이블은 선택 기능(체인 발행)용 · 스키마 설계: 백엔드 팀원",
+      },
+      {
+        kind: "table",
+        label: "규칙을 지키는 제약",
+        columns: ["서비스 규칙", "DB에서의 장치", "효과"],
+        codeColumn: 1,
+        rows: [
+          ["미션당 1인 1회 제출", "UK submissions(mission_id, user_id)", "동시에 두 번 눌러도 한 건만 저장"],
+          ["그룹 · 날짜 · 슬롯당 미션 1개", "UK missions(group_id, mission_date, slot_no)", "스케줄러가 겹쳐 돌아도 중복 발행 없음"],
+          ["스티커 반응은 토글", "UK reactions(submission, user, sticker)", "같은 스티커 중복 방지"],
+          ["콕 찌르기 중복 방지", "UK pokes(from, to, mission, type)", "같은 미션에 같은 사람을 반복해 찌를 수 없음"],
+          ["그룹 인사이트는 월 1회", "UK group_insights(group_id, month)", "다시 만들어도 한 달에 한 건"],
+          ["초대 코드 · 이메일 고유", "UK groups(invite_code), UK users(email)", "코드 충돌 · 중복 가입 방지"],
+        ],
+      },
+      {
+        kind: "list",
+        label: "설계 포인트",
+        items: [
+          { head: "도장은 저장하지 않음", body: "제출 기록과 마감 시각으로 계산해 데이터가 어긋날 일이 없습니다." },
+          { head: "시각을 미션에 고정 저장", body: "발행 · 마감 시각을 미션 행에 넣어, 설정을 바꿔도 지난 지각 판정이 변하지 않습니다." },
+          { head: "별이는 회원 한 명", body: "users.is_ai로 AI 계정을 표시하고, 댓글의 판정 근거는 JSON(ai_detail)으로 둡니다." },
+          { head: "작업 큐 테이블", body: "배지 발행은 status · attempts · next_attempt_at으로 재시도 상태를 DB에 남깁니다." },
+        ],
+      },
+      {
+        kind: "versions",
+        label: "마이그레이션 이력",
+        items: [
+          { code: "V1", title: "초기 스키마" },
+          { code: "V2", title: "캐릭터 시드" },
+          { code: "V3", title: "알림 참조" },
+          { code: "V4", title: "AI 마스코트" },
+          { code: "V5", title: "배지" },
+          { code: "V6", title: "틀 선택 통계" },
+          { code: "V7", title: "체인 계정" },
+          { code: "V8", title: "배지 발행 작업" },
+          { code: "V9", title: "체인 복구" },
+          { code: "V10", title: "체인 소각 작업" },
+        ],
+        range: { from: 5, to: 10, text: "2026.12.23 배포 때 운영 RDS에 자동 적용 (v4 → v10)" },
+        caption: "\"Successfully applied 6 migrations … now at version v10\" · V3 이후는 모두 초기화 없이 적용",
+      },
+    ],
+    itemsLabel: "운영에서 한 일",
+    items: [
+      { head: "RDS MySQL 구축", body: "외부 접근을 차단하고, 같은 보안 그룹에서만 3306을 허용했습니다." },
+      { head: "MariaDB → MySQL 대응", body: "정책상 RDS에서 MariaDB를 쓸 수 없어 MySQL 드라이버를 추가하고, DB_URL 하나로 로컬과 운영을 전환하게 했습니다." },
+      { head: "자동 반영 확인", body: "배포 때 서버가 시작하며 마이그레이션을 적용하는 것을 로그로 확인했습니다 (v4 → v10)." },
+      { head: "체크섬 불일치 해결", body: "이미 적용된 V1이 수정되어 서버가 시작되지 않았습니다. 초기화 후 \"배포된 파일은 고치지 않고 새 버전을 추가한다\"는 팀 규칙을 정했습니다." },
+    ],
+  },
+  {
     title: "배포 아키텍처",
     intro: "메모리 2GB 서버 한 대라는 제약 안에서, 데이터는 관리형 서비스(RDS, S3)에 맡기고, 서버는 Docker로 실행하고, 가끔만 쓰이는 무거운 판정은 Lambda로 떼어 냈습니다.",
     visuals: [
@@ -439,9 +548,9 @@ const haweCase: readonly CaseSection[] = [
             title: "AWS · 서울 리전",
             wide: true,
             boxes: [
-              { title: "EC2 t3.small", tag: "VPC", tone: "dark", lines: ["탄력적 IP · 메모리 2GB · IAM 역할", "Docker Compose · api 컨테이너(800MB)", "이미지는 GHCR에서 받기만 (빌드 안 함)"] },
+              { title: "EC2 t3.small", tag: "VPC", lines: ["탄력적 IP · 메모리 2GB · IAM 역할", "Docker Compose · api 컨테이너(800MB)", "이미지는 GHCR에서 받기만 (빌드 안 함)"] },
               { title: "RDS MySQL 8.4", tag: "VPC", lines: ["외부 접근 차단 (Public = No)", "3306은 같은 보안 그룹만"] },
-              { title: "Lambda · hawe-vision", tag: "VPC 밖", tone: "accent", lines: ["컨테이너 이미지 · CLIP(ONNX)", "3,008MB · 제한 60초 · 이미지는 ECR"] },
+              { title: "Lambda · hawe-vision", tag: "VPC 밖", lines: ["컨테이너 이미지 · CLIP(ONNX)", "3,008MB · 제한 60초 · 이미지는 ECR"] },
               { title: "S3 · 비공개 버킷", tag: "VPC 밖", lines: ["사진 · 그림 원본", "presigned URL(1시간) · IAM 역할로 접근"] },
             ],
           },
@@ -460,7 +569,7 @@ const haweCase: readonly CaseSection[] = [
           "Lambda → S3 · 사진 읽기 (S3 키만 전달)",
           "앱 ← S3 · presigned URL로 직접 받기 (EC2를 거치지 않음)",
         ],
-        caption: "운영 구성 · 2026.12.23 기준 · 골드 테두리: 이번에 전환한 부분",
+        caption: "운영 구성 · 2026.12.23 기준",
       },
       {
         kind: "flow",
@@ -469,7 +578,7 @@ const haweCase: readonly CaseSection[] = [
           { title: "미션 발행", body: "스케줄러 → LLM 문장" },
           { title: "제출", body: "앱 → EC2 (얼굴 가림 후)" },
           { title: "저장 · 즉시 응답", body: "S3 원본 + RDS 기록" },
-          { title: "적합도 판정", body: "커밋 후 Lambda 비동기", accent: true },
+          { title: "적합도 판정", body: "커밋 후 Lambda 비동기" },
           { title: "별이 댓글", body: "점수는 숨기고 칭찬만" },
         ],
       },
@@ -479,7 +588,7 @@ const haweCase: readonly CaseSection[] = [
         steps: [
           { title: "PR", body: "Actions가 빌드만 검사" },
           { title: "main 머지", body: "api 이미지 빌드" },
-          { title: "GHCR (비공개)", body: "커밋 SHA + latest 태그", accent: true },
+          { title: "GHCR (비공개)", body: "커밋 SHA + latest 태그" },
           { title: "EC2", body: "compose pull · up -d" },
           { title: "확인", body: "헬스체크 UP" },
         ],
@@ -490,7 +599,7 @@ const haweCase: readonly CaseSection[] = [
         steps: [
           { title: "PC에서 빌드", body: "Lambda용 Dockerfile" },
           { title: "ECR", body: "SHA 태그로 push" },
-          { title: "Lambda", body: "EC2 CLI로 설정 · 갱신", accent: true },
+          { title: "Lambda", body: "EC2 CLI로 설정 · 갱신" },
           { title: "직접 호출 시험", body: "점수 JSON 확인" },
           { title: "전환", body: ".env 한 줄" },
         ],

@@ -324,7 +324,7 @@ export const timelineGroups: readonly { id: string; title: string; items: readon
 
 const haweCase: readonly CaseSection[] = [
   {
-    title: "개요",
+    title: "앱 설명",
     lead: {
       kind: "screens",
       items: [
@@ -360,14 +360,29 @@ const haweCase: readonly CaseSection[] = [
     note: "설계와 구현은 2026 한국인공지능융합기술학회 추계학술대회 논문으로도 정리했습니다.",
   },
   {
-    title: "문제와 해결",
+    title: "앱 개요",
+    intro: "가까운 사람들과 매일 AI 미션에 답하며 일상을 나누는 모바일 앱입니다.",
+    visuals: [
+      {
+        kind: "list",
+        items: [
+          { head: "기간", body: "2026.09 ~ 2026.12 (인프라 작업은 2026.10부터)" },
+          { head: "팀", body: "Sapphire Developers (4인), KAICTS 학술대회 논문, 신구 EXPO 출품" },
+          { head: "역할", body: "배포, 인프라 담당. AWS 인프라 구축(EC2, RDS, S3, IAM), 보안 그룹 구성, Docker 이미지와 Compose 운영, GitHub Actions 이미지 빌드, 사진 판정 Lambda 전환, 장애 대응과 배포 런북 작성" },
+          { head: "기술 (팀 전체)", body: "AWS(EC2, RDS, S3, IAM, Lambda, ECR), Docker, GHCR, GitHub Actions, Java 25, Spring Boot 4, Spring Security, MyBatis, Flyway, MySQL, MariaDB, Amazon Bedrock, Python FastAPI, ONNX Runtime, LiteRT, Core ML, Solidity, web3j, SwiftUI, Jetpack Compose" },
+        ],
+      },
+    ],
+  },
+  {
+    title: "기획 배경",
     intro:
       "청년 고립 문제에서 출발했습니다. 혼자 지내는 청년이 늘면서 가까운 사람과의 연락이 줄고, 일상을 먼저 공유하는 데 부담을 느낍니다.\n그래서 소규모 그룹에 매일 정해진 시각에 가벼운 미션을 발행하고, 먼저 답해야 그룹원의 답이 공개되도록 해 일상 공유의 부담을 낮췄습니다.",
     visuals: [
       {
         kind: "table",
-        label: "네 가지 문제와 해결 방향",
-        columns: ["문제", "요구사항", "해결"],
+        label: "불편한 점에서 앱 기능으로",
+        columns: ["불편한 점", "필요한 것", "앱 기능"],
         rows: [
           ["대화 계기 부재", "매일 자동으로 대화 주제 제공", "관계에 맞춘 AI 일일 미션"],
           ["먼저 올리는 부담", "모두가 같은 조건으로 공유", "제출 후 공개되는 잠금 피드"],

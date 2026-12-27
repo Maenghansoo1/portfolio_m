@@ -1278,7 +1278,7 @@ a.contact-social:hover .contact-social-text strong, a.contact-social:focus-visib
 /* 사례 연구: ERD, 목록, 마이그레이션 이력 */
 .cv-table td.is-code { color: var(--ink); font: 500 0.84rem/1.55 var(--font-geist-mono), monospace; white-space: nowrap; }
 .cv-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; margin: 0; padding: 0; list-style: none; }
-.cv-list li { display: grid; gap: 3px; padding-left: 12px; border-left: 2px solid #dfdad5; }
+.cv-list li { display: grid; align-content: start; gap: 3px; padding-left: 12px; border-left: 2px solid #dfdad5; }
 .cv-list strong { color: var(--ink); font-size: 0.95rem; }
 .cv-list span { color: var(--muted); font-size: 0.88rem; line-height: 1.55; }
 .cv-versions-scroll { overflow-x: auto; }

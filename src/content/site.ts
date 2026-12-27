@@ -251,7 +251,7 @@ export const activities: readonly Credential[] = [
   {
     id: "student-council",
     kind: "activity",
-    title: "신구대학교 학생회",
+    title: "신구대학교 컴퓨터소프트웨어학과 학생회",
     period: "2024.03 ~ 2025.03",
   },
   {

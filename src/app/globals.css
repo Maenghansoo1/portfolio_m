@@ -1338,3 +1338,10 @@ a.contact-social:hover .contact-social-text strong, a.contact-social:focus-visib
 html.custom-cursor-ready dialog.dg-dialog, html.custom-cursor-ready dialog.dg-dialog * { cursor: auto !important; }
 html.custom-cursor-ready dialog.dg-dialog button, html.custom-cursor-ready dialog.dg-dialog .dg-node * { cursor: pointer !important; }
 
+
+/* 소개 사진: 평소에는 페이지 톤에 맞춘 따뜻한 흑백, 마우스를 올리면 원래 색 */
+.portrait-frame .portrait-image { filter: grayscale(1) sepia(0.14) contrast(1.03); transition: filter 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
+.portrait-frame .portrait-vignette { background: linear-gradient(to top, rgb(74 60 40 / 0.16), rgb(243 239 236 / 0.1)); transition: opacity 0.6s ease; }
+.portrait-frame:hover .portrait-image { filter: none; transform: scale(1.03); }
+.portrait-frame:hover .portrait-vignette { opacity: 0; }
+.about-grid .portrait-frame { box-shadow: 0 2px 6px rgb(60 48 36 / 0.08), 0 18px 40px -8px rgb(60 48 36 / 0.2), 0 40px 80px -24px rgb(60 48 36 / 0.18); }

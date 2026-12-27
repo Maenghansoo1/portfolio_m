@@ -43,7 +43,7 @@ export function CertificationsSection() {
             <div>
               <h2>자격증</h2>
             </div>
-            <p className="cert-summary">AWS 7개 / 국가공인 3개</p>
+            <p className="cert-summary">AWS 7개 / 국가공인 2개, 1차 합격 1개</p>
           </div>
         </Reveal>
         <Reveal delay={0.1}>

@@ -150,10 +150,10 @@ export const profile: Profile = {
     { label: "활동", value: "글로벌 챌린지 (미국), NXT Cloud AWS AI Practitioner 교육 수료" },
   ],
   portrait: {
-    src: asset("/images/profile-placeholder.svg"),
-    alt: "맹한수 프로필 사진 (추후 교체 예정)",
-    objectPosition: "50% 50%",
-    mobileObjectPosition: "50% 50%",
+    src: asset("/images/profile.webp"),
+    alt: "맹한수 프로필 사진",
+    objectPosition: "50% 15%",
+    mobileObjectPosition: "50% 15%",
   },
   contactChannels: [
     { label: "GitHub", href: "https://github.com/Maenghansoo1", status: "available" },
@@ -180,7 +180,7 @@ export const resume: Resume = {
 export const sourceRepository: SourceRepository = {
   label: "View source",
   mobileLabel: "Source on GitHub",
-  href: "https://github.com/Maenghansoo1",
+  href: "https://github.com/Maenghansoo1/portfolio_m",
 };
 
 // 자격증: AWS 7개(Associate 5개 전 종목 + Foundational 2개), 국가공인 자격증
@@ -455,7 +455,7 @@ const haweCase: readonly CaseSection[] = [
       },
       {
         kind: "flow",
-        label: "배포 경로 · API 서버 (자동)",
+        label: "배포 경로 · API 서버 (이미지 빌드는 자동, EC2 반영은 수동)",
         steps: [
           { title: "PR", body: "Actions가 빌드만 검사" },
           { title: "main 머지", body: "api 이미지 빌드" },
@@ -477,7 +477,7 @@ const haweCase: readonly CaseSection[] = [
       },
     ],
     items: [
-      { head: "입구는 하나", body: "앱은 EC2의 8080으로만 들어옵니다. RDS, Lambda, S3는 인터넷에서 바로 닿지 않습니다." },
+      { head: "입구는 하나", body: "앱은 EC2의 8080으로만 들어옵니다. RDS는 외부 접근을 막았고, Lambda와 S3는 공개 주소가 없습니다. 사진은 1시간짜리 임시 주소(presigned URL)로만 받습니다." },
       { head: "데이터는 서버 밖", body: "DB는 RDS, 사진은 S3에 둬서 EC2를 교체하거나 재시작해도 데이터가 남습니다." },
       { head: "판정은 기다리지 않게", body: "제출은 저장 즉시 응답하고, 판정은 커밋 뒤 따로 돌아 콜드 스타트(24~35초)가 사용자에게 보이지 않습니다." },
       { head: "되돌리기", body: "이전 커밋 태그로 이미지를 다시 실행하고, Lambda는 .env에서 함수 이름을 지우면 기존 방식으로 돌아갑니다." },

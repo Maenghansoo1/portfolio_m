@@ -133,7 +133,7 @@ export const haweAppDiagram: Diagram = {
   nodes: [
     box("ios", [50.5, 118, 117.5, 43.5], "iOS 앱", "SwiftUI"),
     box("android", [50.5, 192.5, 117.5, 43.5], "Android 앱", "Kotlin, Compose"),
-    box("ondevice", [50.5, 266.5, 117.5, 43.5], "기기 내 그림 인식", "TFLite, Core ML"),
+    box("ondevice", [50.5, 266.5, 117.5, 43.5], "기기 내 그림 인식", "LiteRT, Core ML"),
     box("rest", [223.5, 118, 111.5, 43.5], "REST API", "HTTP, JSON"),
     box("security", [223.5, 192.5, 111.5, 43.5], "Spring Security", "JWT 토큰 인증"),
     box("limit", [223.5, 266.5, 111.5, 43.5], "요청 제한", "Rate Limit"),
@@ -164,7 +164,7 @@ export const haweAppDiagram: Diagram = {
 };
 
 export const haweDeployDiagram: Diagram = {
-  alt: "HA'WE 배포 아키텍처. 모바일 앱, AWS의 VPC 안 퍼블릭·프라이빗 서브넷, S3, 외부 서비스의 연결 구성도",
+  alt: "HA'WE 배포 아키텍처. 모바일 앱, AWS의 VPC 안 EC2와 RDS, VPC 밖 S3와 Lambda, 외부 서비스의 연결 구성도",
   caption: "배포 구성.",
   viewBox: [18, 611, 771, 487],
   groups: [
@@ -183,17 +183,17 @@ export const haweDeployDiagram: Diagram = {
     box("ec2", [402.5, 706, 161, 43.5], "EC2, Docker, Spring Boot", "Java 25, JWT, MyBatis"),
     box("scheduler", [402.5, 774, 161, 43.5], "스케줄러, 비동기 처리", "틀 선택, 결과 재검증"),
     box("worker", [402.5, 836, 161, 31.5], "배지 발급 워커"),
-    box("lambda", [402.5, 934.5, 161, 44], "비전 서비스 (Lambda)", "ECR 컨테이너, ONNX"),
-    box("rds", [402.5, 996.5, 161, 44], "RDS, MySQL", "테이블 21개"),
+    box("lambda", [248, 934.5, 99.5, 62], "비전 서비스", "Lambda, ONNX", "ECR 컨테이너"),
+    box("rds", [402.5, 966, 161, 44], "RDS, MySQL", "테이블 21개"),
     box("bedrock", [656, 774, 99.5, 43.5], "Bedrock", "Claude Haiku 4.5"),
     box("evm", [656, 829.5, 99.5, 44], "EVM 체인", "미배포"),
   ],
   edges: [
-    flow("mobile", "ec2", [[180.5, 724.5], [402.5, 724.5]], { start: "arrow", label: { x: 247.5, y: 719, text: "HTTPS, REST, JWT" } }),
+    flow("mobile", "ec2", [[180.5, 724.5], [402.5, 724.5]], { start: "arrow", label: { x: 247.5, y: 719, text: "HTTP 8080, REST, JWT" } }),
     flow("ec2", "s3", [[402.5, 737], [334.5, 737], [334.5, 811.5]], { label: { x: 340, y: 777, text: "업로드" } }),
-    flow("scheduler", "lambda", [[402.5, 805], [384.5, 805], [384.5, 947.5], [402.5, 947.5]], { start: "arrow", label: { x: 390.5, y: 898, text: "HTTP 비동기" } }),
+    flow("scheduler", "lambda", [[402.5, 805], [384.5, 805], [384.5, 895], [297.5, 895], [297.5, 934.5]], { start: "arrow", label: { x: 390.5, y: 898, text: "SDK 비동기 호출" } }),
     flow("scheduler", "bedrock", [[563.5, 792.5], [656, 792.5]], { start: "arrow", label: { x: 601, y: 787, text: "문장" } }),
     flow("worker", "evm", [[563.5, 848.5], [656, 848.5]], { dashed: true, label: { x: 598, y: 843, text: "web3j" } }),
-    flow("ec2", "rds", [[563.5, 737], [582, 737], [582, 1009], [563.5, 1009]], { start: "arrow", label: { x: 552, y: 898, text: "JDBC" } }),
+    flow("ec2", "rds", [[563.5, 737], [582, 737], [582, 978.5], [563.5, 978.5]], { start: "arrow", label: { x: 552, y: 898, text: "JDBC" } }),
   ],
 };

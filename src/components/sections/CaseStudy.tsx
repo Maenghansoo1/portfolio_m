@@ -1,50 +1,77 @@
 "use client";
 
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { DiagramView } from "@/components/sections/Diagram";
 import type { CaseFigure, CaseSection, CaseTab, CaseVisual } from "@/content/site";
 
 export function CaseStudy({ tabs, back, head }: { tabs: readonly CaseTab[]; back: ReactNode; head: ReactNode }) {
-  const [active, setActive] = useState(0);
-  const [part, setPart] = useState(0);
-  const tab = tabs[active];
-  const shown = tab.split ? [tab.sections[part]] : tab.sections;
+  const [current, setCurrent] = useState(tabs[0].id);
+  const pinned = useRef(false);
 
-  // 긴 내용을 읽다가 탭을 바꾸면 새 내용의 처음부터 보이게 한다.
-  function show(nextTab: number, nextPart: number) {
-    setActive(nextTab);
-    setPart(nextPart);
-    window.scrollTo({ top: 0, behavior: "instant" });
+  // 스크롤 위치에 맞춰 왼쪽 목차의 현재 항목을 표시한다.
+  useEffect(() => {
+    const targets = [...document.querySelectorAll<HTMLElement>("[data-case-anchor]")];
+    let frame = 0;
+    function update() {
+      frame = 0;
+      if (pinned.current) return;
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const line = window.innerHeight * 0.3;
+      const passed = targets.filter((target) => target.getBoundingClientRect().top <= line);
+      const target = atEnd && window.scrollY > 0 ? targets[targets.length - 1] : (passed[passed.length - 1] ?? targets[0]);
+      setCurrent(target.id);
+    }
+    function onScroll() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    // 목차를 눌러 이동한 동안에는 누른 항목을 유지하고, 직접 스크롤하면 다시 위치를 따른다.
+    function release() {
+      pinned.current = false;
+    }
+    const releaseEvents = ["wheel", "touchmove", "keydown", "pointerdown"] as const;
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    releaseEvents.forEach((name) => window.addEventListener(name, release, { passive: true }));
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      releaseEvents.forEach((name) => window.removeEventListener(name, release));
+    };
+  }, []);
+
+  function go(event: MouseEvent<HTMLAnchorElement>, id: string) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    pinned.current = true;
+    setCurrent(id);
+    if (id === tabs[0].id) window.scrollTo({ top: 0 });
+    else document.getElementById(id)?.scrollIntoView();
+    // 뒤로 가기를 한 번만 눌러도 프로젝트 목록으로 돌아가도록 기록을 쌓지 않는다.
+    window.history.replaceState(null, "", `#${id}`);
   }
+
+  const link = (id: string, title: string, isActive: boolean) => (
+    <a href={`#${id}`} className={isActive ? "is-active" : undefined} aria-current={id === current ? "location" : undefined} onClick={(event) => go(event, id)}>
+      {title}
+    </a>
+  );
 
   return (
     <div className="case-study case-layout">
       <div className="case-side">
         {back}
-        <nav className="case-tabs" aria-label="프로젝트 상세 항목">
-          {tabs.map((item, index) => (
-            <Fragment key={item.title}>
-              <button
-                type="button"
-                aria-current={index === active ? "true" : undefined}
-                className={index === active ? "is-active" : undefined}
-                onClick={() => show(index, 0)}
-              >
-                {item.title}
-              </button>
-              {index === active && item.split ? (
-                <div className="case-subtabs" role="group" aria-label={`${item.title} 세부 항목`}>
-                  {item.sections.map((section, sectionIndex) => (
-                    <button
-                      key={section.title}
-                      type="button"
-                      aria-current={sectionIndex === part ? "true" : undefined}
-                      className={sectionIndex === part ? "is-active" : undefined}
-                      onClick={() => show(index, sectionIndex)}
-                    >
-                      {section.title}
-                    </button>
-                  ))}
+        <nav className="case-tabs" aria-label="프로젝트 목차">
+          {tabs.map((tab) => (
+            <Fragment key={tab.id}>
+              {link(tab.id, tab.title, current === tab.id || current.startsWith(`${tab.id}-`))}
+              {tab.split ? (
+                <div className="case-subtabs">
+                  {tab.sections.map((section, index) => {
+                    const id = `${tab.id}-${index + 1}`;
+                    return <Fragment key={id}>{link(id, section.title, current === id)}</Fragment>;
+                  })}
                 </div>
               ) : null}
             </Fragment>
@@ -52,16 +79,24 @@ export function CaseStudy({ tabs, back, head }: { tabs: readonly CaseTab[]; back
         </nav>
       </div>
       <div className="case-main">
-        {/* 프로젝트 이름과 요약은 첫 탭에서만 보여 준다. */}
-        {active === 0 ? head : <h1 className="sr-only">{tab.title}</h1>}
-        <div className="case-body" key={`${tab.title}-${tab.split ? part : 0}`}>
-        {shown.map((section) => (
-          <section key={section.title} className="case-section">
-            {shown.length > 1 ? <h2>{section.title}</h2> : null}
-            <CaseSectionView section={section} />
-          </section>
-        ))}
-      </div>
+        {head}
+        <div className="case-body">
+          {tabs.map((tab, tabIndex) => (
+            <section key={tab.id} id={tab.id} data-case-anchor className="case-part">
+              <h2 className={tabIndex === 0 ? "sr-only" : "case-part-title"}>{tab.title}</h2>
+              {tab.sections.map((section, index) => (
+                <section
+                  key={section.title}
+                  className="case-section"
+                  {...(tab.split ? { id: `${tab.id}-${index + 1}`, "data-case-anchor": true } : {})}
+                >
+                  {tab.sections.length > 1 ? <h3 className="case-section-title">{section.title}</h3> : null}
+                  <CaseSectionView section={section} />
+                </section>
+              ))}
+            </section>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -209,7 +244,7 @@ function CaseVisualView({ visual }: { visual: CaseVisual }) {
           <div className="cv-bar-groups">
             {visual.groups.map((group) => (
               <section key={group.title} className="cv-bar-group">
-                <h3>{group.title}</h3>
+                <h4>{group.title}</h4>
                 {group.unit ? <p className="cv-unit">{group.unit}</p> : null}
                 <ul>
                   {group.rows.map((row, index) => (

@@ -67,7 +67,7 @@ export type CaseSection = {
 };
 
 // 탭 하나에 여러 항목을 묶는다. split이면 한 번에 펼치지 않고 작은 버튼으로 골라 본다.
-export type CaseTab = { title: string; sections: readonly CaseSection[]; split?: boolean };
+export type CaseTab = { id: string; title: string; sections: readonly CaseSection[]; split?: boolean };
 
 export type Project = {
   id: string;
@@ -541,7 +541,7 @@ const haweSections: readonly CaseSection[] = [
     items: [
       { head: "1) 여는 문은 두 개, 서버에 키는 없게", body: "8080만 전체에 열고 22는 내 IP만 허용했습니다. S3와 Lambda는 공개 주소 없이 EC2 IAM 역할로만 접근합니다.", points: ["대가: 도메인이 없어 8080이 HTTP로 열려 있습니다."] },
       { head: "2) EC2에서는 빌드하지 않고 받기만", body: "이미지는 GitHub Actions에서 빌드하고, EC2는 읽기 전용 토큰으로 받아 실행만 합니다.", points: ["이유: 2GB 서버의 메모리를 빌드에 쓰지 않고, 서버가 뚫려도 이미지를 바꿀 수 없게 하려고."] },
-      { head: "3) 사진 판정은 VPC 밖 Lambda로", body: "사진이 올라올 때만 필요한 판정이 상시 약 900MB를 차지해, 컨테이너 이미지 Lambda로 옮겼습니다.", points: ["대가: VPC 밖이라 RDS에 닿지 않아 S3 키만 받아 점수만 돌려주는 구조로 제한했고, 대신 NAT 비용이 들지 않습니다."] },
+      { head: "3) 사진 판정은 VPC 밖 Lambda로", body: "판정은 사진이 올라올 때만 필요하므로, 늘 켜 두는 서버를 늘리지 않고 요청 때만 실행되는 Lambda를 골랐습니다.", points: ["대가: VPC 밖이라 RDS에 닿지 않아 S3 키만 받아 점수만 돌려주는 구조로 제한했고, 대신 NAT 비용이 들지 않습니다."] },
       { head: "4) Lambda는 공개 URL 없이 SDK로만 호출", body: "Function URL을 만들지 않고 백엔드가 IAM 역할로 직접 호출합니다.", points: ["이유: 주소만 알면 누구나 부를 수 있는 입구를 새로 만들지 않기 위해서."] },
       { head: "5) 환경 변수로 동작 전환", body: "같은 이미지를 DB_URL(MariaDB ↔ MySQL), STORAGE_TYPE(로컬 ↔ S3), Lambda 함수 이름으로 환경별로 다르게 실행합니다.", points: ["이유: Lambda 전환과 되돌리기를 코드 배포 없이 설정 한 줄로 하기 위해서."] },
     ],
@@ -550,7 +550,16 @@ const haweSections: readonly CaseSection[] = [
     title: "트러블슈팅",
     items: [
       {
-        head: "① 컨테이너로 바꾼 뒤 재부팅하자 API가 15초마다 끊김",
+        head: "① 2GB 서버에서 메모리가 거의 남지 않음",
+        body: "",
+        points: [
+          "원인: 사진이 올라올 때만 필요한 판정 컨테이너가 상시 약 900MB를 차지했습니다. api와 함께 돌리면 OS와 Docker 몫이 약 85MB뿐이었습니다.",
+          "조치: 판정만 컨테이너 이미지 Lambda로 옮겨 요청이 올 때만 실행되게 하고, EC2의 판정 컨테이너는 제거했습니다.",
+          "검증: 여유 메모리 355MB → 1,303MB, 사용량 1,399MB → 467MB",
+        ],
+      },
+      {
+        head: "② 컨테이너로 바꾼 뒤 재부팅하자 API가 15초마다 끊김",
         figure: {
           src: asset("/images/hawe-trouble-systemd.webp"),
           alt: "원인 구조: 재부팅 때 옛 hawe.service가 8080을 두고 api 컨테이너와 충돌해 15초마다 재시작, 해제 후 부하와 메모리 변화",
@@ -566,7 +575,7 @@ const haweSections: readonly CaseSection[] = [
         ],
       },
       {
-        head: "② Lambda가 ECR 이미지를 가져오지 못함",
+        head: "③ Lambda가 ECR 이미지를 가져오지 못함",
         figure: {
           src: asset("/images/hawe-trouble-ecr.webp"),
           alt: "Lambda가 ECR 이미지를 못 가져온 문제의 원인과 해결 흐름, 요청한 최소 권한 저장소 정책",
@@ -582,7 +591,7 @@ const haweSections: readonly CaseSection[] = [
         ],
       },
       {
-        head: "③ Lambda 첫 호출이 계속 시간 초과",
+        head: "④ Lambda 첫 호출이 계속 시간 초과",
         body: "",
         points: [
           "원인: CLIP 모델을 새로 불러오는 콜드 스타트가 24~35초였습니다.",
@@ -785,19 +794,19 @@ function pick(sections: readonly CaseSection[], ...titles: string[]): CaseSectio
 
 // 두 프로젝트 모두 같은 순서의 탭 5개로 보여 준다.
 const haweCase: readonly CaseTab[] = [
-  { title: "소개", sections: pick(haweSections, "앱 설명", "앱 개요", "기획 배경") },
-  { title: "역할과 성과", sections: pick(haweSections, "내 역할", "성능", "결과와 회고") },
-  { title: "아키텍처", sections: pick(haweSections, "배포 아키텍처", "앱 아키텍처", "데이터베이스"), split: true },
-  { title: "핵심 결정", sections: pick(haweSections, "핵심 결정과 트레이드오프") },
-  { title: "트러블슈팅", sections: pick(haweSections, "트러블슈팅") },
+  { id: "intro", title: "소개", sections: pick(haweSections, "앱 설명", "앱 개요", "기획 배경") },
+  { id: "role", title: "역할과 성과", sections: pick(haweSections, "내 역할", "성능", "결과와 회고") },
+  { id: "architecture", title: "아키텍처", sections: pick(haweSections, "배포 아키텍처", "앱 아키텍처", "데이터베이스"), split: true },
+  { id: "decisions", title: "핵심 결정", sections: pick(haweSections, "핵심 결정과 트레이드오프") },
+  { id: "troubleshooting", title: "트러블슈팅", sections: pick(haweSections, "트러블슈팅") },
 ];
 
 const tourCase: readonly CaseTab[] = [
-  { title: "소개", sections: pick(tourSections, "개요") },
-  { title: "역할과 성과", sections: pick(tourSections, "내 역할", "결과와 회고") },
-  { title: "아키텍처", sections: pick(tourSections, "시스템 구성", "데이터 구조"), split: true },
-  { title: "핵심 결정", sections: pick(tourSections, "핵심 결정과 트레이드오프") },
-  { title: "트러블슈팅", sections: pick(tourSections, "트러블슈팅") },
+  { id: "intro", title: "소개", sections: pick(tourSections, "개요") },
+  { id: "role", title: "역할과 성과", sections: pick(tourSections, "내 역할", "결과와 회고") },
+  { id: "architecture", title: "아키텍처", sections: pick(tourSections, "시스템 구성", "데이터 구조"), split: true },
+  { id: "decisions", title: "핵심 결정", sections: pick(tourSections, "핵심 결정과 트레이드오프") },
+  { id: "troubleshooting", title: "트러블슈팅", sections: pick(tourSections, "트러블슈팅") },
 ];
 
 export const projects: readonly Project[] = [
